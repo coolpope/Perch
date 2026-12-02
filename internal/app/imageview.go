@@ -310,7 +310,7 @@ func (a *App) openRasterImage(relPath string) {
 	d := a.newRasterDocument(relPath, file)
 	a.brief = toast{}
 	a.documents = append(a.documents, d)
-	a.active = len(a.documents) - 1
+	a.attachDocToFocusedPane(d)
 	a.recordRecentFile(relPath)
 	a.startImageDecode(d, file)
 }
@@ -344,7 +344,7 @@ func (a *App) openSVGFile(relPath string) {
 	a.attachEditorMenu(d)
 	a.brief = toast{}
 	a.documents = append(a.documents, d)
-	a.active = len(a.documents) - 1
+	a.attachDocToFocusedPane(d)
 	a.recordRecentFile(relPath)
 }
 

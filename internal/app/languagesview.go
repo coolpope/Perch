@@ -48,10 +48,14 @@ func (a *App) languageRegistry() lsp.Registry {
 // without changing the UI.
 func (a *App) readLanguageRegistry() (lsp.Registry, error) {
 	if a.languageFile == "" {
-		return lsp.NewRegistry(nil, a.settings.DisabledLanguages), nil
+		reg := lsp.NewRegistry(nil, a.settings.DisabledLanguages)
+		a.lspCache = lspStatusCache{registry: reg, loaded: true, file: "", disabled: slices.Clone(a.settings.DisabledLanguages)}
+		return reg, nil
 	}
 	custom, err := lsp.LoadCustom(a.languageFile)
-	return lsp.NewRegistry(custom, a.settings.DisabledLanguages), err
+	reg := lsp.NewRegistry(custom, a.settings.DisabledLanguages)
+	a.lspCache = lspStatusCache{registry: reg, loaded: true, file: a.languageFile, disabled: slices.Clone(a.settings.DisabledLanguages)}
+	return reg, err
 }
 
 // showLanguages opens the page and finds out which servers are installed. The

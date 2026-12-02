@@ -169,16 +169,16 @@ func TestBreadcrumbKeepsFileAndControlsVisible(t *testing.T) {
 		a.pathBarView(c, d)
 	}, width, height)
 	fileBefore, fileOK := tester.Find("guide.md")
-	editBefore, editOK := tester.Find(locales.MarkdownEdit())
-	if !fileOK || !editOK || editBefore.X+editBefore.W > width {
-		t.Fatalf("file or edit control is missing at width %d: %q", width, tester.Texts())
+	tocBefore, tocOK := tester.Find(locales.TableOfContents())
+	if !fileOK || !tocOK || tocBefore.X+tocBefore.W > width {
+		t.Fatalf("file or TOC control is missing at width %d: %q", width, tester.Texts())
 	}
 	tester.Advance(breadcrumbDelay)
 	if fileAfter, ok := tester.Find("guide.md"); !ok || fileBefore != fileAfter {
 		t.Errorf("adding symbols moved or shrank the file: %v to %v", fileBefore, fileAfter)
 	}
-	if editAfter, ok := tester.Find(locales.MarkdownEdit()); !ok || editBefore != editAfter {
-		t.Errorf("adding symbols moved or shrank the edit control: %v to %v", editBefore, editAfter)
+	if tocAfter, ok := tester.Find(locales.TableOfContents()); !ok || tocBefore != tocAfter {
+		t.Errorf("adding symbols moved or shrank the TOC control: %v to %v", tocBefore, tocAfter)
 	}
 	narrow, narrowOK := tester.AccessByRole(ui.RoleButton, inner)
 	tester.SetSize(900, height)

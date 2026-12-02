@@ -6,5 +6,29 @@
   "i18n": {
     "dir": "locales",
     "source": "en"
+  },
+  "macos": {
+    "infoPlist": {
+      "CFBundleDocumentTypes": [
+        {
+          "CFBundleTypeName": "Folder",
+          "CFBundleTypeRole": "Viewer",
+          "LSHandlerRank": "Alternate",
+          "LSItemContentTypes": [
+            "public.folder"
+          ]
+        },
+        {
+          "CFBundleTypeName": "Text Document",
+          "CFBundleTypeRole": "Editor",
+          "LSHandlerRank": "Alternate",
+          "LSItemContentTypes": [
+            "public.text",
+            "public.source-code",
+            "net.daringfireball.markdown"
+          ]
+        }
+      ]
+    }
   }
 }

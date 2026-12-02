@@ -32,29 +32,42 @@ type place struct {
 	position editor.Pos
 }
 
-// definitionState is the state of going to definitions.
+// definitionState is the state of going to definitions and interactive LSP
+// features (diagnostics, completions, on-demand server start).
 type definitionState struct {
-	pool    *lsp.Pool
-	request uint64
-	pending bool
-	cancel  context.CancelFunc
-	back    []place
-	forward []place
+	pool        *lsp.Pool
+	request     uint64
+	pending     bool
+	cancel      context.CancelFunc
+	compRequest uint64
+	compCancel  context.CancelFunc
+	startCancel context.CancelFunc
+	starting    string
+	back        []place
+	forward     []place
 }
 
 // attachDefinitions makes Cmd+click and F12 in a document go to definitions,
-// and resting the pointer on a word show what its language server says.
+// resting the pointer on a word show what its language server says, and
+// Ctrl+Space (or typing with a running server) offer completions.
 func (a *App) attachDefinitions(d *document) {
 	d.editor.OnDefinition = func(offset int) { a.goToDefinition(d, offset) }
 	d.editor.OnHover = func(request editor.HoverRequest) { a.answerHover(d, request) }
+	a.attachCompletions(d, d.editor)
 }
 
-// stopDefinitions ends the running request and the project's language servers.
+// stopDefinitions ends the running requests and the project's language servers.
 func (a *App) stopDefinitions() {
 	a.stopHover()
 	a.closeReferences()
 	if a.definition.cancel != nil {
 		a.definition.cancel()
+	}
+	if a.definition.compCancel != nil {
+		a.definition.compCancel()
+	}
+	if a.definition.startCancel != nil {
+		a.definition.startCancel()
 	}
 	if pool := a.definition.pool; pool != nil {
 		go pool.Close()
@@ -62,11 +75,15 @@ func (a *App) stopDefinitions() {
 	a.definition = definitionState{}
 }
 
-// languagePool returns the project's language servers, which go to definition
-// and the symbol finder share.
+// languagePool returns the project's language servers, which go to definition,
+// diagnostics, completions, and the symbol finder share.
 func (a *App) languagePool() *lsp.Pool {
 	if a.definition.pool == nil {
-		a.definition.pool = lsp.NewPool(a.root)
+		pool := lsp.NewPool(a.root)
+		pool.OnDiagnostics(func(absPath string, diags []lsp.Diagnostic) {
+			a.post(func() { a.applyDiagnostics(absPath, diags) })
+		})
+		a.definition.pool = pool
 	}
 	return a.definition.pool
 }
@@ -245,7 +262,7 @@ func (a *App) openExternalFile(file string) {
 	a.leaveGitView()
 	index := slices.IndexFunc(a.documents, func(d *document) bool { return d.path == file })
 	if index != noDocument {
-		a.active = index
+		a.attachDocToFocusedPane(a.documents[index])
 		return
 	}
 	text, err := workspace.ReadExternalText(file)
@@ -257,7 +274,7 @@ func (a *App) openExternalFile(file string) {
 	a.attachDefinitions(d)
 	a.attachEditorMenu(d)
 	a.documents = append(a.documents, d)
-	a.active = len(a.documents) - 1
+	a.attachDocToFocusedPane(d)
 }
 
 // appendPlace remembers a place, forgetting the oldest beyond the limit.

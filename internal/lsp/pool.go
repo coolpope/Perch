@@ -15,9 +15,10 @@ import (
 type Pool struct {
 	root string
 
-	mu      sync.Mutex
-	clients map[string]*poolEntry
-	closed  bool
+	mu            sync.Mutex
+	clients       map[string]*poolEntry
+	closed        bool
+	onDiagnostics func(path string, diagnostics []Diagnostic)
 
 	starts atomic.Uint64
 }
@@ -30,6 +31,92 @@ type poolEntry struct {
 // NewPool returns a pool for the project at root with no servers running.
 func NewPool(root string) *Pool {
 	return &Pool{root: root, clients: map[string]*poolEntry{}}
+}
+
+// OnDiagnostics registers a handler invoked whenever any server in this pool
+// publishes diagnostics for a file.
+func (p *Pool) OnDiagnostics(fn func(path string, diagnostics []Diagnostic)) {
+	p.mu.Lock()
+	p.onDiagnostics = fn
+	for _, entry := range p.clients {
+		entry.client.SetDiagnosticsHandler(fn)
+	}
+	p.mu.Unlock()
+}
+
+// IsRunning reports whether a language server for file is currently alive.
+func (p *Pool) IsRunning(server Server, file string) bool {
+	root, _, err := p.serverPaths(file, server.RootMarkers)
+	if err != nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	entry := p.clients[clientKey(server, root)]
+	return !p.closed && entry != nil && entry.client.Alive()
+}
+
+// StartServer starts the server for document on explicit user request and
+// syncs document so diagnostics and hovers become available immediately.
+func (p *Pool) StartServer(ctx context.Context, server Server, document Document) error {
+	client, file, err := p.client(ctx, server, document.Path)
+	if err != nil {
+		return err
+	}
+	document.Path = file
+	return client.Sync(document)
+}
+
+// SyncIfRunning pushes document updates only when its server is already alive.
+func (p *Pool) SyncIfRunning(server Server, document Document) (bool, error) {
+	root, file, err := p.serverPaths(document.Path, server.RootMarkers)
+	if err != nil {
+		return false, err
+	}
+	client, running := p.runningClient(server, root)
+	if !running {
+		return false, nil
+	}
+	document.Path = file
+	return true, client.Sync(document)
+}
+
+// DidCloseIfRunning informs an already-running server that a document closed.
+func (p *Pool) DidCloseIfRunning(server Server, file string) {
+	root, resolved, err := p.serverPaths(file, server.RootMarkers)
+	if err != nil {
+		return
+	}
+	client, running := p.runningClient(server, root)
+	if !running {
+		return
+	}
+	_ = client.DidClose(resolved)
+}
+
+// Completion asks the file's server for completions, starting it if needed.
+func (p *Pool) Completion(ctx context.Context, server Server, document Document, position Position) ([]CompletionItem, error) {
+	client, file, err := p.client(ctx, server, document.Path)
+	if err != nil {
+		return nil, err
+	}
+	document.Path = file
+	return client.Completion(ctx, document, position)
+}
+
+// CompletionIfRunning asks for completions only when the server is already running.
+func (p *Pool) CompletionIfRunning(ctx context.Context, server Server, document Document, position Position) ([]CompletionItem, bool, error) {
+	root, file, err := p.serverPaths(document.Path, server.RootMarkers)
+	if err != nil {
+		return nil, false, err
+	}
+	client, running := p.runningClient(server, root)
+	if !running {
+		return nil, false, nil
+	}
+	document.Path = file
+	items, err := client.Completion(ctx, document, position)
+	return items, true, err
 }
 
 // Definition asks the file's server where a symbol is defined, starting the
@@ -166,6 +253,9 @@ func (p *Pool) client(ctx context.Context, server Server, file string) (*Client,
 	client, err := Start(ctx, server, root)
 	if err != nil {
 		return nil, "", err
+	}
+	if p.onDiagnostics != nil {
+		client.SetDiagnosticsHandler(p.onDiagnostics)
 	}
 	p.clients[key] = &poolEntry{client: client, lastUsed: time.Now()}
 	p.starts.Add(1)

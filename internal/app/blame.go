@@ -196,11 +196,11 @@ func (a *App) gitButtonsView(c *ui.Context, d *document) {
 	if !a.inGit() || d.external || d.editor == nil || d.isRasterImage() {
 		return
 	}
-	if a.pathBarButton(c, iconBlame, locales.BlameLines(), d.blame != nil).Clicked() {
+	if a.pathBarButton(c, symBlame, locales.BlameLines(), d.blame != nil).Clicked() {
 		a.toggleBlame(d)
 	}
 	h := &a.fileHistory
-	button := a.pathBarButton(c, iconHistory, locales.FileHistory(), h.open && h.path == d.path)
+	button := a.pathBarButton(c, symHistory, locales.FileHistory(), h.open && h.path == d.path)
 	if button.Clicked() {
 		a.openFileHistory(d.path)
 	}
@@ -214,7 +214,7 @@ func (a *App) gitButtonsView(c *ui.Context, d *document) {
 }
 
 // pathBarButton builds a compact icon button shared by the path bar and file tree.
-func (a *App) pathBarButton(c *ui.Context, icon *ui.SVG, label string, active bool) ui.Element {
+func (a *App) pathBarButton(c *ui.Context, icon chromeIcon, label string, active bool) ui.Element {
 	colors := a.look.palette
 	button := ui.ButtonBase(c).Size(pathBarButtonSize, pathBarButtonSize).Radius(radiusSmall).
 		Role(ui.RoleButton).Label(label).Tooltip(label)
@@ -222,16 +222,16 @@ func (a *App) pathBarButton(c *ui.Context, icon *ui.SVG, label string, active bo
 	switch {
 	case active:
 		button.Background(colors.accent.Alpha(0.14))
-		color = colors.accent
+		color = a.activeAccent(c)
 	case button.Hovered():
-		button.Background(colors.hover)
+		button.Background(colors.glassHover)
 		color = colors.text
 	}
 	if button.FocusVisible() {
 		button.Border(1, colors.accent)
 	}
 	button.Children(func() {
-		ui.Icon(c, icon).FontSize(pathBarIconFontSize).TextColor(color)
+		chromeIconView(c, icon, pathBarIconFontSize-1, color)
 	})
 	return button
 }

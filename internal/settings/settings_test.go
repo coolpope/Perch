@@ -10,7 +10,7 @@ import (
 func TestSettingsSurviveARestart(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "nested", "settings.json")
 	want := Settings{
-		Appearance: AppearanceDark, Theme: ThemePaper, FontSize: 16, TabSize: 2, WordWrap: true,
+		Appearance: AppearanceDark, Theme: ThemePaper, Material: MaterialSidebar, FontSize: 16, TabSize: 2, WordWrap: true,
 		MarkdownView: MarkdownSource, DiffLayout: DiffSplit,
 	}
 	if err := Save(file, want); err != nil {
@@ -32,7 +32,7 @@ func TestLoadKeepsWhatItCanUse(t *testing.T) {
 	}
 
 	file := filepath.Join(dir, "settings.json")
-	text := `{"appearance":"neon","fontSize":99,"tabSize":3,"wordWrap":true,"diffLayout":"split"}`
+	text := `{"appearance":"neon","material":"acrylic","fontSize":99,"tabSize":3,"wordWrap":true,"diffLayout":"split"}`
 	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}

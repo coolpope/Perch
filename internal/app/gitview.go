@@ -19,13 +19,12 @@ const gitTabLabel = "Git"
 
 const (
 	// historyPage is how many commits the history reads at a time.
-	historyPage         int     = 50
-	commitRowHeight     float32 = 46
-	commitFilesWidth    float32 = 260
-	refChipFontSize     float32 = 10
-	historyDotSize      float32 = 7
-	compareRowPadding   float32 = 10
-	compareSwitchHeight float32 = 28
+	historyPage       int     = 50
+	commitRowHeight   float32 = 46
+	commitFilesWidth  float32 = 260
+	refChipFontSize   float32 = 10
+	historyDotSize    float32 = 7
+	compareRowPadding float32 = 10
 	// initialMessageHeight is the room a commit message takes at first.
 	initialMessageHeight float32 = 120
 )
@@ -62,29 +61,33 @@ type historyPanel struct {
 // is on none of them.
 var branchCandidates = []string{"main", "master", "origin/main", "origin/master"}
 
-// headView shows the branch the work tree is on, how far it is from its
-// upstream, and how many files are not committed.
+// headView shows the branch card on the glass sidebar: current branch,
+// upstream ahead/behind, uncommitted count, and linked worktrees popover.
 func (a *App) headView(c *ui.Context) {
 	head := a.review.head
 	colors := a.look.palette
-	ui.Row(c).FillWidth().Shrink(0).Gap(6).Padding(2, 14, 6, 14).AlignItems(ui.Center).Children(func() {
-		ui.Icon(c, iconChanges).FontSize(smallFontSize).TextColor(colors.muted)
-		name := head.Branch
-		if name == "" {
-			name = locales.DetachedAt(head.Commit)
-		}
-		ui.Text(c, name).FontSize(smallFontSize).FontWeight(600).MaxLines(1).Shrink(1)
-		if head.Upstream != "" {
-			ui.Text(c, fmt.Sprintf("↑%d ↓%d", head.Ahead, head.Behind)).FontSize(smallFontSize - 1).TextColor(colors.muted).Shrink(0).
-				Tooltip(head.Upstream)
-		}
-		ui.Spacer(c)
-		if head.Uncommitted > 0 {
-			ui.Text(c, locales.UncommittedCount(head.Uncommitted)).FontSize(smallFontSize - 1).TextColor(colors.muted).Shrink(0)
-		}
-		if len(a.review.worktrees) > 1 {
-			a.worktreesButtonView(c)
-		}
+	ui.Box(c).FillWidth().Shrink(0).Padding(2, 10, 8, 10).Children(func() {
+		card := ui.Row(c).FillWidth().Gap(6).Padding(7, 10).Radius(radiusControl).AlignItems(ui.Center)
+		a.styleGlassWell(card, false)
+		card.Children(func() {
+			chromeIconView(c, symGit, 13, a.activeAccent(c))
+			name := head.Branch
+			if name == "" {
+				name = locales.DetachedAt(head.Commit)
+			}
+			ui.Text(c, name).FontSize(smallFontSize).FontWeight(600).MaxLines(1).Shrink(1)
+			if head.Upstream != "" {
+				ui.Text(c, fmt.Sprintf("↑%d ↓%d", head.Ahead, head.Behind)).FontSize(smallFontSize - 1).TextColor(colors.muted).Shrink(0).
+					Tooltip(head.Upstream)
+			}
+			ui.Spacer(c)
+			if head.Uncommitted > 0 {
+				ui.Text(c, locales.UncommittedCount(head.Uncommitted)).FontSize(smallFontSize - 1).TextColor(colors.muted).Shrink(0)
+			}
+			if len(a.review.worktrees) > 1 {
+				a.worktreesButtonView(c)
+			}
+		})
 	})
 }
 
@@ -98,17 +101,17 @@ func (a *App) worktreesButtonView(c *ui.Context) {
 	tint := colors.muted
 	switch {
 	case r.worktreesOpen:
-		button.Background(colors.accent.Alpha(0.14))
-		tint = colors.accent
+		button.Background(colors.accent.Alpha(0.16))
+		tint = a.activeAccent(c)
 	case button.Hovered():
-		button.Background(colors.hover)
+		button.Background(colors.glassSelected)
 		tint = colors.text
 	}
 	if button.Clicked() {
 		r.worktreesOpen = !r.worktreesOpen
 	}
 	button.Children(func() {
-		ui.Icon(c, iconWorktrees).FontSize(smallFontSize).TextColor(tint)
+		chromeIconView(c, symWorktrees, 12, tint)
 		ui.Text(c, fmt.Sprint(len(r.worktrees))).FontSize(smallFontSize - 1).TextColor(tint)
 	})
 	ui.Popover(c, button, &r.worktreesOpen, func() {
@@ -185,26 +188,29 @@ func (a *App) compareView(c *ui.Context) {
 	}
 }
 
-// compareSwitchView is a switch whose choices share the sidebar's width
-// evenly, however narrow it is.
+// compareSwitchView is a glass-adapted switch whose choices share the
+// sidebar's width evenly, however narrow it is.
 func (a *App) compareSwitchView(c *ui.Context, selected *int) {
 	colors := a.look.palette
 	labels := []string{locales.CompareReview(), locales.CompareUncommitted(), locales.CompareBranch()}
 	parts := ui.SegmentedBase(c.Key("compare"), selected, len(labels))
-	parts.Track.FillWidth().Height(compareSwitchHeight).Padding(2).Gap(2).Radius(radiusControl).Background(colors.hover).Children(func() {
+	parts.Track.FillWidth().Height(chromeControlHeight).Padding(3).Gap(2).Radius(radiusPill).Background(a.sidebarPillFill(false)).Children(func() {
 		for index, label := range labels {
 			segment := parts.Segment(index).Grow(1).Shrink(1).MinWidth(0).FillHeight().Padding(0, 4).Center().
-				Radius(radiusControl - 2).Label(label)
-			color := colors.muted
+				Radius(radiusPill - 3).Label(label)
+			color := a.vibrancyInk(false)
+			weight := 400
 			switch {
 			case index == *selected:
-				segment.Background(colors.background).Border(1, colors.border)
+				a.styleActivePill(segment)
 				color = colors.text
+				weight = 500
 			case segment.Hovered():
+				segment.Background(colors.glassHover)
 				color = colors.text
 			}
 			segment.Children(func() {
-				ui.Text(c, label).FontSize(smallFontSize).TextColor(color).MaxLines(1)
+				ui.Text(c, label).FontSize(smallFontSize).FontWeight(weight).TextColor(color).SingleLine()
 			})
 		}
 	})
@@ -289,7 +295,7 @@ func (a *App) historyLoaded(commits []review.Commit, err error) {
 func (a *App) historyView(c *ui.Context) {
 	h := &a.history
 	colors := a.look.palette
-	ui.Row(c).FillWidth().Shrink(0).Padding(10, 14, 4, 14).BorderWidth(1, 0, 0, 0).BorderColor(colors.border).Children(func() {
+	ui.Row(c).FillWidth().Shrink(0).Padding(10, 14, 4, 14).BorderWidth(1, 0, 0, 0).BorderColor(colors.chromeBorder).Children(func() {
 		ui.Text(c, locales.History()).FontSize(smallFontSize - 1).FontWeight(600).TextColor(colors.muted)
 	})
 	switch {
@@ -318,9 +324,9 @@ func (a *App) commitRowView(c *ui.Context, commit review.Commit, now time.Time) 
 		Label(commit.Subject).Clip().Tooltip(commit.Author)
 	switch {
 	case commit.Hash == a.history.selected:
-		row.Background(colors.hover)
+		row.Background(colors.glassSelected)
 	case row.Hovered():
-		row.Background(colors.hover.Alpha(0.5))
+		row.Background(colors.glassHover)
 	}
 	if row.Clicked() {
 		a.selectCommit(commit, "")
@@ -534,7 +540,7 @@ func (a *App) commitHeaderView(c *ui.Context, commit review.Commit) {
 			if a.history.diff != nil && !a.history.unreadable {
 				a.diffLayoutButtonView(c)
 			}
-			if ui.Button(c, locales.CloseCommit()).Clicked() {
+			if a.glassActionButton(c, locales.CloseCommit()).Clicked() {
 				a.closeCommit()
 			}
 		})

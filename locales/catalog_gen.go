@@ -3267,3 +3267,383 @@ func CurrentWorktree() string { return In(i18n.Locale()).CurrentWorktree() }
 func (msgs Messages) CurrentWorktree() string {
 	return Catalog.Format(msgs.locale, "currentWorktree", nil)
 }
+
+// SettingMaterial says "Window material"
+// in the language the app shows.
+func SettingMaterial() string { return In(i18n.Locale()).SettingMaterial() }
+
+// SettingMaterial says "Window material"
+// in the language of msgs.
+func (msgs Messages) SettingMaterial() string {
+	return Catalog.Format(msgs.locale, "settingMaterial", nil)
+}
+
+// SettingMaterialDetail says "Native macOS translucency and floating glass controls"
+// in the language the app shows.
+func SettingMaterialDetail() string { return In(i18n.Locale()).SettingMaterialDetail() }
+
+// SettingMaterialDetail says "Native macOS translucency and floating glass controls"
+// in the language of msgs.
+func (msgs Messages) SettingMaterialDetail() string {
+	return Catalog.Format(msgs.locale, "settingMaterialDetail", nil)
+}
+
+// MaterialGlass says "Liquid Glass"
+// in the language the app shows.
+func MaterialGlass() string { return In(i18n.Locale()).MaterialGlass() }
+
+// MaterialGlass says "Liquid Glass"
+// in the language of msgs.
+func (msgs Messages) MaterialGlass() string {
+	return Catalog.Format(msgs.locale, "materialGlass", nil)
+}
+
+// MaterialSidebar says "Frosted"
+// in the language the app shows.
+func MaterialSidebar() string { return In(i18n.Locale()).MaterialSidebar() }
+
+// MaterialSidebar says "Frosted"
+// in the language of msgs.
+func (msgs Messages) MaterialSidebar() string {
+	return Catalog.Format(msgs.locale, "materialSidebar", nil)
+}
+
+// MaterialSolid says "Solid"
+// in the language the app shows.
+func MaterialSolid() string { return In(i18n.Locale()).MaterialSolid() }
+
+// MaterialSolid says "Solid"
+// in the language of msgs.
+func (msgs Messages) MaterialSolid() string {
+	return Catalog.Format(msgs.locale, "materialSolid", nil)
+}
+
+// MarkdownSplit says "Split"
+// in the language the app shows.
+func MarkdownSplit() string { return In(i18n.Locale()).MarkdownSplit() }
+
+// MarkdownSplit says "Split"
+// in the language of msgs.
+func (msgs Messages) MarkdownSplit() string {
+	return Catalog.Format(msgs.locale, "markdownSplit", nil)
+}
+
+// TableOfContents says "Table of Contents"
+// in the language the app shows.
+func TableOfContents() string { return In(i18n.Locale()).TableOfContents() }
+
+// TableOfContents says "Table of Contents"
+// in the language of msgs.
+func (msgs Messages) TableOfContents() string {
+	return Catalog.Format(msgs.locale, "tableOfContents", nil)
+}
+
+// NoHeadings says "No headings in this document"
+// in the language the app shows.
+func NoHeadings() string { return In(i18n.Locale()).NoHeadings() }
+
+// NoHeadings says "No headings in this document"
+// in the language of msgs.
+func (msgs Messages) NoHeadings() string {
+	return Catalog.Format(msgs.locale, "noHeadings", nil)
+}
+
+// CopyLink says "Copy Link"
+// in the language the app shows.
+func CopyLink() string { return In(i18n.Locale()).CopyLink() }
+
+// CopyLink says "Copy Link"
+// in the language of msgs.
+func (msgs Messages) CopyLink() string {
+	return Catalog.Format(msgs.locale, "copyLink", nil)
+}
+
+// OpenLink says "Open Link"
+// in the language the app shows.
+func OpenLink() string { return In(i18n.Locale()).OpenLink() }
+
+// OpenLink says "Open Link"
+// in the language of msgs.
+func (msgs Messages) OpenLink() string {
+	return Catalog.Format(msgs.locale, "openLink", nil)
+}
+
+// SwapPanes says "Swap Panes"
+// in the language the app shows.
+func SwapPanes() string { return In(i18n.Locale()).SwapPanes() }
+
+// SwapPanes says "Swap Panes"
+// in the language of msgs.
+func (msgs Messages) SwapPanes() string {
+	return Catalog.Format(msgs.locale, "swapPanes", nil)
+}
+
+// ActivePane says "Active"
+// in the language the app shows.
+func ActivePane() string { return In(i18n.Locale()).ActivePane() }
+
+// ActivePane says "Active"
+// in the language of msgs.
+func (msgs Messages) ActivePane() string {
+	return Catalog.Format(msgs.locale, "activePane", nil)
+}
+
+// SwitchPaneDocument says "Switch Document"
+// in the language the app shows.
+func SwitchPaneDocument() string { return In(i18n.Locale()).SwitchPaneDocument() }
+
+// SwitchPaneDocument says "Switch Document"
+// in the language of msgs.
+func (msgs Messages) SwitchPaneDocument() string {
+	return Catalog.Format(msgs.locale, "switchPaneDocument", nil)
+}
+
+// LspStatusIdle says "LSP"
+// in the language the app shows.
+func LspStatusIdle() string { return In(i18n.Locale()).LspStatusIdle() }
+
+// LspStatusIdle says "LSP"
+// in the language of msgs.
+func (msgs Messages) LspStatusIdle() string {
+	return Catalog.Format(msgs.locale, "lspStatusIdle", nil)
+}
+
+// LspStatusStarting says "Starting LSP…"
+// in the language the app shows.
+func LspStatusStarting() string { return In(i18n.Locale()).LspStatusStarting() }
+
+// LspStatusStarting says "Starting LSP…"
+// in the language of msgs.
+func (msgs Messages) LspStatusStarting() string {
+	return Catalog.Format(msgs.locale, "lspStatusStarting", nil)
+}
+
+// LspClickToStart says "Start language server"
+// in the language the app shows.
+func LspClickToStart() string { return In(i18n.Locale()).LspClickToStart() }
+
+// LspClickToStart says "Start language server"
+// in the language of msgs.
+func (msgs Messages) LspClickToStart() string {
+	return Catalog.Format(msgs.locale, "lspClickToStart", nil)
+}
+
+// LspClickSettings says "Language server settings"
+// in the language the app shows.
+func LspClickSettings() string { return In(i18n.Locale()).LspClickSettings() }
+
+// LspClickSettings says "Language server settings"
+// in the language of msgs.
+func (msgs Messages) LspClickSettings() string {
+	return Catalog.Format(msgs.locale, "lspClickSettings", nil)
+}
+
+// QuickOpenHint says "Quick Open…"
+// in the language the app shows.
+func QuickOpenHint() string { return In(i18n.Locale()).QuickOpenHint() }
+
+// QuickOpenHint says "Quick Open…"
+// in the language of msgs.
+func (msgs Messages) QuickOpenHint() string {
+	return Catalog.Format(msgs.locale, "quickOpenHint", nil)
+}
+
+// HideSidebar says "Hide Sidebar"
+// in the language the app shows.
+func HideSidebar() string { return In(i18n.Locale()).HideSidebar() }
+
+// HideSidebar says "Hide Sidebar"
+// in the language of msgs.
+func (msgs Messages) HideSidebar() string {
+	return Catalog.Format(msgs.locale, "hideSidebar", nil)
+}
+
+// UnreadChangesCount says "{count} unread"
+// in the language the app shows.
+func UnreadChangesCount(count int) string { return In(i18n.Locale()).UnreadChangesCount(count) }
+
+// UnreadChangesCount says "{count} unread"
+// in the language of msgs.
+func (msgs Messages) UnreadChangesCount(count int) string {
+	return Catalog.Format(msgs.locale, "unreadChangesCount", map[string]any{"count": count})
+}
+
+// WordWrapShort says "Wrap"
+// in the language the app shows.
+func WordWrapShort() string { return In(i18n.Locale()).WordWrapShort() }
+
+// WordWrapShort says "Wrap"
+// in the language of msgs.
+func (msgs Messages) WordWrapShort() string {
+	return Catalog.Format(msgs.locale, "wordWrapShort", nil)
+}
+
+// DropPathFailed says "Could not open dropped item"
+// in the language the app shows.
+func DropPathFailed() string { return In(i18n.Locale()).DropPathFailed() }
+
+// DropPathFailed says "Could not open dropped item"
+// in the language of msgs.
+func (msgs Messages) DropPathFailed() string {
+	return Catalog.Format(msgs.locale, "dropPathFailed", nil)
+}
+
+// MenuFocusPaneLeft says "Focus Left Pane"
+// in the language the app shows.
+func MenuFocusPaneLeft() string { return In(i18n.Locale()).MenuFocusPaneLeft() }
+
+// MenuFocusPaneLeft says "Focus Left Pane"
+// in the language of msgs.
+func (msgs Messages) MenuFocusPaneLeft() string {
+	return Catalog.Format(msgs.locale, "menuFocusPaneLeft", nil)
+}
+
+// MenuFocusPaneRight says "Focus Right Pane"
+// in the language the app shows.
+func MenuFocusPaneRight() string { return In(i18n.Locale()).MenuFocusPaneRight() }
+
+// MenuFocusPaneRight says "Focus Right Pane"
+// in the language of msgs.
+func (msgs Messages) MenuFocusPaneRight() string {
+	return Catalog.Format(msgs.locale, "menuFocusPaneRight", nil)
+}
+
+// MenuFocusPaneUp says "Focus Pane Above"
+// in the language the app shows.
+func MenuFocusPaneUp() string { return In(i18n.Locale()).MenuFocusPaneUp() }
+
+// MenuFocusPaneUp says "Focus Pane Above"
+// in the language of msgs.
+func (msgs Messages) MenuFocusPaneUp() string {
+	return Catalog.Format(msgs.locale, "menuFocusPaneUp", nil)
+}
+
+// MenuFocusPaneDown says "Focus Pane Below"
+// in the language the app shows.
+func MenuFocusPaneDown() string { return In(i18n.Locale()).MenuFocusPaneDown() }
+
+// MenuFocusPaneDown says "Focus Pane Below"
+// in the language of msgs.
+func (msgs Messages) MenuFocusPaneDown() string {
+	return Catalog.Format(msgs.locale, "menuFocusPaneDown", nil)
+}
+
+// MenuZoomPane says "Zoom Focused Pane"
+// in the language the app shows.
+func MenuZoomPane() string { return In(i18n.Locale()).MenuZoomPane() }
+
+// MenuZoomPane says "Zoom Focused Pane"
+// in the language of msgs.
+func (msgs Messages) MenuZoomPane() string {
+	return Catalog.Format(msgs.locale, "menuZoomPane", nil)
+}
+
+// MenuRestorePane says "Restore Panes"
+// in the language the app shows.
+func MenuRestorePane() string { return In(i18n.Locale()).MenuRestorePane() }
+
+// MenuRestorePane says "Restore Panes"
+// in the language of msgs.
+func (msgs Messages) MenuRestorePane() string {
+	return Catalog.Format(msgs.locale, "menuRestorePane", nil)
+}
+
+// MenuEqualizePanes says "Equalize Panes"
+// in the language the app shows.
+func MenuEqualizePanes() string { return In(i18n.Locale()).MenuEqualizePanes() }
+
+// MenuEqualizePanes says "Equalize Panes"
+// in the language of msgs.
+func (msgs Messages) MenuEqualizePanes() string {
+	return Catalog.Format(msgs.locale, "menuEqualizePanes", nil)
+}
+
+// MenuClosePane says "Close Pane"
+// in the language the app shows.
+func MenuClosePane() string { return In(i18n.Locale()).MenuClosePane() }
+
+// MenuClosePane says "Close Pane"
+// in the language of msgs.
+func (msgs Messages) MenuClosePane() string {
+	return Catalog.Format(msgs.locale, "menuClosePane", nil)
+}
+
+// OpenInSplitRight says "Open in Split Right"
+// in the language the app shows.
+func OpenInSplitRight() string { return In(i18n.Locale()).OpenInSplitRight() }
+
+// OpenInSplitRight says "Open in Split Right"
+// in the language of msgs.
+func (msgs Messages) OpenInSplitRight() string {
+	return Catalog.Format(msgs.locale, "openInSplitRight", nil)
+}
+
+// OpenInSplitDown says "Open in Split Down"
+// in the language the app shows.
+func OpenInSplitDown() string { return In(i18n.Locale()).OpenInSplitDown() }
+
+// OpenInSplitDown says "Open in Split Down"
+// in the language of msgs.
+func (msgs Messages) OpenInSplitDown() string {
+	return Catalog.Format(msgs.locale, "openInSplitDown", nil)
+}
+
+// MoveToSplitRight says "Move to Split Right"
+// in the language the app shows.
+func MoveToSplitRight() string { return In(i18n.Locale()).MoveToSplitRight() }
+
+// MoveToSplitRight says "Move to Split Right"
+// in the language of msgs.
+func (msgs Messages) MoveToSplitRight() string {
+	return Catalog.Format(msgs.locale, "moveToSplitRight", nil)
+}
+
+// MoveToSplitDown says "Move to Split Down"
+// in the language the app shows.
+func MoveToSplitDown() string { return In(i18n.Locale()).MoveToSplitDown() }
+
+// MoveToSplitDown says "Move to Split Down"
+// in the language of msgs.
+func (msgs Messages) MoveToSplitDown() string {
+	return Catalog.Format(msgs.locale, "moveToSplitDown", nil)
+}
+
+// PaneZoomedBadge says "Zoomed"
+// in the language the app shows.
+func PaneZoomedBadge() string { return In(i18n.Locale()).PaneZoomedBadge() }
+
+// PaneZoomedBadge says "Zoomed"
+// in the language of msgs.
+func (msgs Messages) PaneZoomedBadge() string {
+	return Catalog.Format(msgs.locale, "paneZoomedBadge", nil)
+}
+
+// EmptyPaneTitle says "Choose a file for this pane"
+// in the language the app shows.
+func EmptyPaneTitle() string { return In(i18n.Locale()).EmptyPaneTitle() }
+
+// EmptyPaneTitle says "Choose a file for this pane"
+// in the language of msgs.
+func (msgs Messages) EmptyPaneTitle() string {
+	return Catalog.Format(msgs.locale, "emptyPaneTitle", nil)
+}
+
+// EmptyPaneHint says "Select from the sidebar, press Quick Open, or close this pane."
+// in the language the app shows.
+func EmptyPaneHint() string { return In(i18n.Locale()).EmptyPaneHint() }
+
+// EmptyPaneHint says "Select from the sidebar, press Quick Open, or close this pane."
+// in the language of msgs.
+func (msgs Messages) EmptyPaneHint() string {
+	return Catalog.Format(msgs.locale, "emptyPaneHint", nil)
+}
+
+// QuickOpenSplitHint says "⌘↩ Split"
+// in the language the app shows.
+func QuickOpenSplitHint() string { return In(i18n.Locale()).QuickOpenSplitHint() }
+
+// QuickOpenSplitHint says "⌘↩ Split"
+// in the language of msgs.
+func (msgs Messages) QuickOpenSplitHint() string {
+	return Catalog.Format(msgs.locale, "quickOpenSplitHint", nil)
+}

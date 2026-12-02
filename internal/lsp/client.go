@@ -152,10 +152,19 @@ type Client struct {
 
 	writeMu sync.Mutex
 
-	mu      sync.Mutex
-	nextID  int
-	pending map[int]chan reply
-	opened  map[string]uint64
+	mu            sync.Mutex
+	nextID        int
+	pending       map[int]chan reply
+	opened        map[string]uint64
+	onDiagnostics func(path string, diagnostics []Diagnostic)
+}
+
+// SetDiagnosticsHandler registers a callback for textDocument/publishDiagnostics
+// notifications emitted by the server.
+func (c *Client) SetDiagnosticsHandler(fn func(path string, diagnostics []Diagnostic)) {
+	c.mu.Lock()
+	c.onDiagnostics = fn
+	c.mu.Unlock()
 }
 
 // Start runs a server for the project at root and completes its handshake. The
@@ -215,7 +224,9 @@ func (c *Client) initialize(ctx context.Context, root string, options json.RawMe
 				"definition": {"linkSupport": true},
 				"references": {},
 				"hover": {"contentFormat": ["markdown", "plaintext"]},
-				"documentSymbol": {"hierarchicalDocumentSymbolSupport": true}
+				"documentSymbol": {"hierarchicalDocumentSymbolSupport": true},
+				"publishDiagnostics": {},
+				"completion": {"completionItem": {"snippetSupport": true, "documentationFormat": ["markdown", "plaintext"]}}
 			},
 			"workspace": {"configuration": true, "workspaceFolders": true, "symbol": {}}
 		}`),
@@ -261,6 +272,29 @@ func (c *Client) Definition(ctx context.Context, document Document, position Pos
 		return nil, err
 	}
 	return parseLocations(result)
+}
+
+// Sync sends textDocument/didOpen or textDocument/didChange when document's
+// version has not yet been seen by this server.
+func (c *Client) Sync(document Document) error {
+	return c.sync(document)
+}
+
+// DidClose notifies the server that the document at filePath was closed.
+func (c *Client) DidClose(filePath string) error {
+	uri := pathToURI(filePath)
+	c.mu.Lock()
+	_, opened := c.opened[uri]
+	delete(c.opened, uri)
+	c.mu.Unlock()
+	if !opened {
+		return nil
+	}
+	return c.notify("textDocument/didClose", mustRaw(map[string]json.RawMessage{
+		"textDocument": mustRaw(struct {
+			URI string `json:"uri"`
+		}{uri}),
+	}))
 }
 
 // sync tells the server the document's text when it has not seen this version.
@@ -419,10 +453,24 @@ func readFrame(reader *bufio.Reader) ([]byte, error) {
 
 func (c *Client) handle(message wireMessage) {
 	switch {
+	case message.Method == "textDocument/publishDiagnostics" && message.ID == nil:
+		c.deliverDiagnostics(message.Params)
 	case message.Method != "" && message.ID != nil:
 		c.answerServer(message)
 	case message.Method == "" && message.ID != nil:
 		c.deliver(message)
+	}
+}
+
+func (c *Client) deliverDiagnostics(params json.RawMessage) {
+	c.mu.Lock()
+	handler := c.onDiagnostics
+	c.mu.Unlock()
+	if handler == nil {
+		return
+	}
+	if filePath, diagnostics, ok := parsePublishDiagnostics(params); ok {
+		handler(filePath, diagnostics)
 	}
 }
 

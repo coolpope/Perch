@@ -117,21 +117,21 @@ func (a *App) toastsView(c *ui.Context) {
 	})
 }
 
-// toastView builds a message and reports a click on its close button.
+// toastView builds a Liquid Glass notification card and reports a click on its close button.
 func (a *App) toastView(c *ui.Context, message toast) bool {
 	colors := a.look.palette
 	closed := false
-	card := ui.Row(c).FillWidth().Gap(10).Padding(11, 10, 11, 12).Radius(radiusCard).Background(colors.background).
-		Border(1, colors.border).Shadow(0, 8, 24, 0, ui.RGBA(0, 0, 0, 0.2))
+	card := ui.Row(c).FillWidth().Gap(10).Padding(11, 10, 11, 12).AlignItems(ui.Start)
+	a.glassOverlay(card, radiusCard)
 	if message == a.brief {
 		a.briefHovered = card.Hovered()
 	}
 	card.Children(func() {
-		icon, tint := iconAlert, colors.danger
+		icon, tint := symAlert, colors.danger
 		if message.tone == toneInfo {
-			icon, tint = iconInfo, colors.muted
+			icon, tint = symInfo, a.activeAccent(c)
 		}
-		ui.Icon(c, icon).FontSize(16).TextColor(tint).Shrink(0)
+		chromeIconView(c, icon, 16, tint)
 		ui.Column(c).Grow(1).Shrink(1).Gap(2).Children(func() {
 			ui.Text(c, message.title).FontWeight(600)
 			if message.detail != "" {
@@ -140,11 +140,11 @@ func (a *App) toastView(c *ui.Context, message toast) bool {
 		})
 		button := ui.Box(c).Size(20, 20).Center().Radius(radiusSmall).Shrink(0).Label(locales.Dismiss())
 		if button.Hovered() {
-			button.Background(colors.hover)
+			button.Background(colors.glassHover)
 		}
 		closed = button.Clicked()
 		button.Children(func() {
-			ui.Icon(c, iconClose).FontSize(12).TextColor(colors.muted)
+			chromeIconView(c, symClose, 11, colors.muted)
 		})
 	})
 	return closed

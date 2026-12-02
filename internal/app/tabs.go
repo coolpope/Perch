@@ -9,7 +9,6 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 
 	"github.com/marukolibro/Perch/internal/workspace"
-	"github.com/marukolibro/Perch/locales"
 )
 
 const (
@@ -43,30 +42,29 @@ func tabAtNumber(number int, count int) (int, bool) {
 	return number - 1, number <= count
 }
 
-// nextTab shows the tab after the current one.
+// nextTab shows the tab after the current one in the focused pane.
 func (a *App) nextTab() {
-	if len(a.documents) > 0 {
-		a.showTab(tabAfter(a.active, len(a.documents), 1))
+	pane := a.focusedPane()
+	if len(pane.tabs) > 0 {
+		a.showPaneTab(pane, tabAfter(pane.active, len(pane.tabs), 1))
 	}
 }
 
-// previousTab shows the tab before the current one.
+// previousTab shows the tab before the current one in the focused pane.
 func (a *App) previousTab() {
-	if len(a.documents) > 0 {
-		a.showTab(tabAfter(a.active, len(a.documents), -1))
+	pane := a.focusedPane()
+	if len(pane.tabs) > 0 {
+		a.showPaneTab(pane, tabAfter(pane.active, len(pane.tabs), -1))
 	}
 }
 
-// showTab shows a tab and moves the keyboard to its text.
-func (a *App) showTab(index int) {
-	a.chooseTab(index)
-	d := a.documents[index]
-	if d.editor != nil && !d.showsPreview() && !d.showsSVGPreview() {
-		d.focus.Focus()
-	}
+// showPaneTab shows a tab in pane and moves the keyboard to its text.
+func (a *App) showPaneTab(pane *paneNode, index int) {
+	a.choosePaneTab(pane, index)
+	a.focusActiveEditor()
 }
 
-// tabShortcuts switches tabs with the configured cycle and position keys.
+// tabShortcuts switches tabs within the focused pane using the configured keys.
 func (a *App) tabShortcuts(c *ui.Context) {
 	if cycleNextKeys.pressed(c, a.settings) {
 		a.nextTab()
@@ -74,46 +72,39 @@ func (a *App) tabShortcuts(c *ui.Context) {
 	if cyclePreviousKeys.pressed(c, a.settings) {
 		a.previousTab()
 	}
+	pane := a.focusedPane()
 	for place, key := range numberedTabKeys {
 		if !key.pressed(c, a.settings) {
 			continue
 		}
-		if index, found := tabAtNumber(place+1, len(a.documents)); found {
-			a.showTab(index)
+		if index, found := tabAtNumber(place+1, len(pane.tabs)); found {
+			a.showPaneTab(pane, index)
 		}
 	}
 }
 
-// tabMenu builds the context menu of a tab.
-func (a *App) tabMenu(m *ui.Menu, d *document, index int) {
-	icons := menuIcons()
-	if m.Item(locales.CloseTab()).Chosen() {
-		a.requestCloseTab(d)
-	}
-	if len(a.documents) > 1 && m.Item(locales.TabCloseOthers()).Chosen() {
-		a.closeOtherTabs(d)
-	}
-	if index < len(a.documents)-1 && m.Item(locales.TabCloseRight()).Chosen() {
-		a.closeTabsToRight(index)
-	}
-	if m.Item(locales.TabCloseAll()).Chosen() {
-		a.closeAllTabs()
-	}
-	m.Separator()
-	if d.external {
-		if m.Item(locales.FileMenuCopyPath()).Icon(icons.copyPath).Chosen() {
-			a.copyText(d.path)
-		}
-		return
-	}
-	if m.Item(locales.FileMenuCopyPath()).Icon(icons.copyPath).Chosen() {
-		a.copyText(a.fullPath(d.path))
-	}
-	if m.Item(locales.FileMenuCopyRelativePath()).Icon(icons.copyLink).Chosen() {
-		a.copyText(d.path)
-	}
-	if m.Item(locales.MenuRevealInTree()).Icon(icons.locate).Chosen() {
-		a.revealInTree(d.path)
+// paneShortcuts runs terminal-style split, directional focus, zoom, equalize,
+// and close-pane shortcuts inside the window (also bound in the app menu).
+func (a *App) paneShortcuts(c *ui.Context) {
+	switch {
+	case splitRightKeys.pressed(c, a.settings):
+		a.splitRight()
+	case splitDownKeys.pressed(c, a.settings):
+		a.splitDown()
+	case focusPaneLeftKeys.pressed(c, a.settings):
+		a.focusPaneDirection(-1, 0)
+	case focusPaneRightKeys.pressed(c, a.settings):
+		a.focusPaneDirection(1, 0)
+	case focusPaneUpKeys.pressed(c, a.settings):
+		a.focusPaneDirection(0, -1)
+	case focusPaneDownKeys.pressed(c, a.settings):
+		a.focusPaneDirection(0, 1)
+	case zoomPaneKeys.pressed(c, a.settings):
+		a.toggleZoomPane()
+	case equalizePanesKeys.pressed(c, a.settings):
+		a.equalizePanes()
+	case closePaneKeys.pressed(c, a.settings):
+		a.closeFocusedPane()
 	}
 }
 
@@ -128,17 +119,44 @@ func (a *App) closeOtherTabs(keep *document) {
 	a.closeTabs(targets)
 }
 
-// closeTabsToRight closes the tabs after index, asking for unsaved ones.
+// closeTabsToRight closes the tabs after index in the focused pane, asking for
+// unsaved ones when no other pane still shows them.
 func (a *App) closeTabsToRight(index int) {
-	if index < 0 || index+1 >= len(a.documents) {
+	pane := a.focusedPane()
+	if index < 0 || index+1 >= len(pane.tabs) {
 		return
 	}
-	a.closeTabs(slices.Clone(a.documents[index+1:]))
+	targets := make([]*document, 0, len(pane.tabs)-index-1)
+	for _, tab := range pane.tabs[index+1:] {
+		targets = append(targets, tab.doc)
+	}
+	a.closeTabsInPane(pane, targets)
 }
 
 // closeAllTabs closes every open tab, asking for unsaved ones.
 func (a *App) closeAllTabs() {
 	a.closeTabs(slices.Clone(a.documents))
+}
+
+func (a *App) closeTabsInPane(pane *paneNode, targets []*document) {
+	a.pendingClose = nil
+	var dirty []*document
+	for _, d := range targets {
+		idx := pane.tabIndex(d)
+		if idx == noDocument {
+			continue
+		}
+		if d.modified() && a.panes.refCount(d) == 1 {
+			dirty = append(dirty, d)
+			continue
+		}
+		a.closePaneTab(pane, idx, true)
+	}
+	if len(dirty) == 0 {
+		return
+	}
+	a.pendingClose = dirty[1:]
+	a.askCloseModifiedTab(dirty[0])
 }
 
 // closeTabs closes clean targets immediately and queues modified ones for
@@ -161,9 +179,7 @@ func (a *App) closeTabs(targets []*document) {
 }
 
 func (a *App) askCloseModifiedTab(d *document) {
-	if index := slices.Index(a.documents, d); index != noDocument {
-		a.active = index
-	}
+	a.revealDocument(d)
 	a.closingDocument = d
 	a.askCloseTab = true
 }

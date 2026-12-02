@@ -1412,10 +1412,14 @@ func TestChangesExplainAFolderOutsideGit(t *testing.T) {
 // top right corner.
 func gitMarkPixel(t *testing.T, tester *ui.Tester) uint32 {
 	t.Helper()
-	x := controlsGap + 2*(sidebarTabWidth+2) + sidebarTabWidth - sidebarMarkInset - sidebarMarkSize/2
-	y := (headerHeight-sidebarTabHeight)/2 + sidebarMarkInset + sidebarMarkSize/2
 	tester.SetScale(1)
 	tester.Frame()
+	x := controlsGap + 2*(sidebarTabWidth+2) + sidebarTabWidth - sidebarMarkInset - sidebarMarkSize/2
+	y := (headerHeight-sidebarTabHeight)/2 + sidebarMarkInset + sidebarMarkSize/2
+	if bounds, ok := tester.Find(gitTabLabel); ok {
+		x = bounds.X + bounds.W - sidebarMarkInset - sidebarMarkSize/2
+		y = bounds.Y + sidebarMarkInset + sidebarMarkSize/2
+	}
 	r, g, b, _ := tester.Image().At(int(x+0.5), int(y+0.5)).RGBA()
 	return uint32(uint8(r>>8))<<16 | uint32(uint8(g>>8))<<8 | uint32(uint8(b>>8))
 }
@@ -1424,10 +1428,14 @@ func gitMarkPixel(t *testing.T, tester *ui.Tester) uint32 {
 // that shows the hidden sidebar.
 func showSidebarMarkPixel(t *testing.T, tester *ui.Tester) uint32 {
 	t.Helper()
-	x := max(panelMargin, controlsGap) + sidebarTabWidth - sidebarMarkInset - sidebarMarkSize/2
-	y := (headerHeight-sidebarTabHeight)/2 + sidebarMarkInset + sidebarMarkSize/2
 	tester.SetScale(1)
 	tester.Frame()
+	x := max(panelMargin, controlsGap) + sidebarTabWidth - sidebarMarkInset - sidebarMarkSize/2
+	y := (headerHeight-sidebarTabHeight)/2 + sidebarMarkInset + sidebarMarkSize/2
+	if bounds, ok := tester.Find(locales.ShowSidebar()); ok {
+		x = bounds.X + bounds.W - sidebarMarkInset - sidebarMarkSize/2
+		y = bounds.Y + sidebarMarkInset + sidebarMarkSize/2
+	}
 	r, g, b, _ := tester.Image().At(int(x+0.5), int(y+0.5)).RGBA()
 	return uint32(uint8(r>>8))<<16 | uint32(uint8(g>>8))<<8 | uint32(uint8(b>>8))
 }

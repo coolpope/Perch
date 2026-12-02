@@ -261,7 +261,7 @@ func (a *App) findInFilesView(c *ui.Context) {
 			a.searchEmptyView(c)
 			return
 		}
-		ui.Box(c).FillWidth().Height(1).Shrink(0).Background(colors.border)
+		ui.Box(c).FillWidth().Height(1).Shrink(0).Background(colors.chromeBorder)
 		a.searchResultsView(c)
 	})
 }
@@ -300,9 +300,9 @@ func (a *App) searchEmptyView(c *ui.Context) {
 func (a *App) recentSearchChip(c *ui.Context, query string) bool {
 	colors := a.look.palette
 	chip := ui.ButtonBase(c).Role(ui.RoleButton).Label(query).Tooltip(query).
-		MinWidth(0).Shrink(1).Padding(4, 8).Radius(radiusSmall).Background(colors.sidebar)
+		MinWidth(0).Shrink(1).Padding(4, 9).Radius(radiusPill).Background(colors.glassHover)
 	if chip.Hovered() {
-		chip.Background(colors.hover)
+		chip.Background(colors.glassSelected)
 	}
 	if chip.FocusVisible() {
 		chip.Border(1, colors.accent)
@@ -313,17 +313,17 @@ func (a *App) recentSearchChip(c *ui.Context, query string) bool {
 	return chip.Clicked()
 }
 
-// searchFieldView is the search box, with its options inside at the end.
+// searchFieldView is the translucent glass search box on the sidebar, with its options inside at the end.
 func (a *App) searchFieldView(c *ui.Context) {
 	colors := a.look.palette
 	box := ui.Row(c).FillWidth().Height(searchFieldHeight).Shrink(0).Gap(6).PaddingStart(9).PaddingEnd(5).
-		AlignItems(ui.Center).Radius(radiusControl).Background(colors.sidebar)
-	edge := colors.border
+		AlignItems(ui.Center).Radius(radiusControl)
+	a.styleGlassWell(box, false)
 	if box.FocusWithin() {
-		edge = colors.accent
+		box.Border(1, colors.accent)
 	}
-	box.Border(1, edge).Children(func() {
-		ui.Icon(c, iconSearch).FontSize(iconFontSize).TextColor(colors.muted).Shrink(0)
+	box.Children(func() {
+		chromeIconView(c, symSearch, 13, a.vibrancyInk(false))
 		field := ui.TextInputBase(c, &a.find.query).Bind(&a.find.input).Grow(1).Shrink(1).MinWidth(0).
 			Placeholder(locales.SearchInFiles()).Label(locales.SearchInFiles()).
 			OnShortcut(0, ui.KeyDown, func() { a.moveSearchChoice(1) }).
@@ -352,14 +352,14 @@ func (a *App) searchFilterToggle(c *ui.Context) {
 	switch {
 	case active:
 		button.Background(colors.accent.Alpha(0.16))
-		tint = colors.accent
+		tint = a.activeAccent(c)
 	case button.Hovered():
-		button.Background(colors.hover)
+		button.Background(colors.glassHover)
 	}
 	if button.Clicked() {
 		a.find.showFilters = !a.find.showFilters
 	}
-	button.Children(func() { ui.Icon(c, iconFilter).FontSize(12).TextColor(tint) })
+	button.Children(func() { chromeIconView(c, symFilter, 12, tint) })
 }
 
 func (a *App) searchFilterFieldsView(c *ui.Context) {
@@ -370,12 +370,12 @@ func (a *App) searchFilterFieldsView(c *ui.Context) {
 func (a *App) searchFilterInput(c *ui.Context, value *string, handle *ui.Handle, placeholder string) {
 	colors := a.look.palette
 	box := ui.Row(c).FillWidth().Height(searchFieldHeight-4).Shrink(0).Padding(0, 8).
-		AlignItems(ui.Center).Radius(radiusControl).Background(colors.sidebar)
-	edge := colors.border
+		AlignItems(ui.Center).Radius(radiusControl)
+	a.styleGlassWell(box, false)
 	if box.FocusWithin() {
-		edge = colors.accent
+		box.Border(1, colors.accent)
 	}
-	box.Border(1, edge).Children(func() {
+	box.Children(func() {
 		field := ui.TextInputBase(c, value).Bind(handle).Grow(1).Shrink(1).MinWidth(0).
 			FontSize(smallFontSize).Placeholder(placeholder).Label(placeholder)
 		if field.Changed() {
@@ -389,15 +389,16 @@ func (a *App) searchFilterInput(c *ui.Context, value *string, handle *ui.Handle,
 
 func (a *App) searchClearButton(c *ui.Context) {
 	colors := a.look.palette
-	button := ui.Box(c).Size(searchOptionSize, searchOptionSize).Center().Radius(radiusSmall).Shrink(0).Label(locales.ClearSearch())
+	button := ui.Box(c).Size(searchOptionSize, searchOptionSize).Center().Radius(radiusSmall).Shrink(0).
+		Label(locales.ClearSearch()).Tooltip(locales.ClearSearch())
 	if button.Hovered() {
-		button.Background(colors.hover)
+		button.Background(colors.glassHover)
 	}
 	if button.Clicked() {
 		a.find.query = ""
 		a.startSearch()
 	}
-	button.Children(func() { ui.Icon(c, iconClose).FontSize(12).TextColor(colors.muted) })
+	button.Children(func() { chromeIconView(c, symClose, 11, colors.muted) })
 }
 
 // searchOption is a small switch inside the search box.
@@ -408,9 +409,9 @@ func (a *App) searchOption(c *ui.Context, on *bool, text string, label string) {
 	switch {
 	case *on:
 		option.Background(colors.accent.Alpha(0.16))
-		tint = colors.accent
+		tint = a.activeAccent(c)
 	case option.Hovered():
-		option.Background(colors.hover)
+		option.Background(colors.glassHover)
 	}
 	if option.Changed() {
 		a.startSearch()
@@ -474,9 +475,9 @@ func (a *App) searchHitRow(c *ui.Context, index int) {
 	row := ui.Row(c).FillWidth().Gap(8).Padding(3, 6, 3, 12).Radius(radiusControl).AlignItems(ui.Center)
 	switch {
 	case index == a.find.chosen:
-		row.Background(colors.hover)
+		row.Background(colors.glassSelected)
 	case row.Hovered():
-		row.Background(colors.hover.Alpha(0.5))
+		row.Background(colors.glassHover)
 	}
 	if row.Clicked() {
 		a.openSearchRow(index)

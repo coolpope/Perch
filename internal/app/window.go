@@ -24,20 +24,32 @@ func (a *App) show(root string, placement windowPlacement) {
 		Y:         placement.y,
 		Width:     windowWidth,
 		Height:    windowHeight,
-		MinWidth:  640,
-		MinHeight: 420,
+		MinWidth:  680,
+		MinHeight: 440,
 		StateKey:  placement.stateKey,
-		// The sidebar and the tabs run under the window's controls.
+		// The full-height glass sidebar and stage header sit under the
+		// traffic lights on macOS.
 		TitleBarStyle:        mygo.TitleBarHidden,
-		TrafficLightPosition: &mygo.Point{X: 16, Y: 13},
-		// The controls of Windows and Linux fill the height of the tabs.
-		TitleBarHeight: int(headerHeight),
-		Content:        ui.View(a.view),
+		TrafficLightPosition: &mygo.Point{X: 16, Y: 18},
+		TitleBarHeight:       int(sidebarHeaderHeight),
+		Vibrancy:             vibrancyFor(a.settings.Material),
+		VibrancyTint:         vibrancyTintFor(a.settings.Theme, a.settings.Material),
+		Content:              ui.View(a.view),
 	})
 	a.window.OnClose(a.handleWindowClose)
 	if root != "" {
 		a.openFolder(root)
 	}
+}
+
+// applyWindowMaterial updates the native macOS vibrancy material and glass
+// tint live when settings change.
+func (a *App) applyWindowMaterial() {
+	if a.window == nil {
+		return
+	}
+	a.window.SetVibrancy(vibrancyFor(a.settings.Material))
+	_ = a.window.SetVibrancyTint(vibrancyTintFor(a.settings.Theme, a.settings.Material))
 }
 
 // release stops the work that belongs to the window once it has closed.

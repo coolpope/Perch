@@ -93,13 +93,13 @@ func (a *App) markdownPreviewView(c *ui.Context, d *document, render func(body s
 	})
 }
 
-// frontMatterView shows metadata as a quiet card of names and values, or as
-// it is written when it is more than that.
+// frontMatterView shows metadata as a quiet elevated card of names and values,
+// or as it is written when it is more than that.
 func (a *App) frontMatterView(c *ui.Context, front frontMatter) {
 	colors := a.look.palette
 	fields, simple := frontFields(front.raw)
-	ui.Column(c.Key("front-matter")).FillWidth().Radius(radiusControl).Border(1, colors.border).
-		Background(colors.sidebar.Alpha(0.6)).Clip().Children(func() {
+	ui.Column(c.Key("front-matter")).FillWidth().Radius(radiusControl).Border(1, colors.chromeBorder).
+		Background(colors.elevated).Clip().Children(func() {
 		if !simple {
 			ui.Text(c, front.raw).Font("monospace").FontSize(smallFontSize).TextColor(colors.muted).Padding(10, 14)
 			return
@@ -111,7 +111,7 @@ func (a *App) frontMatterView(c *ui.Context, front frontMatter) {
 				row.BorderWidth(1, 0, 0, 0).BorderColor(colors.border)
 			}
 			row.Children(func() {
-				ui.Text(c, field.key).Width(frontMatterKeyWidth).Shrink(0).FontSize(smallFontSize + 1).TextColor(colors.muted)
+				ui.Text(c, field.key).Width(frontMatterKeyWidth).Shrink(0).Font("monospace").FontSize(smallFontSize).TextColor(colors.muted)
 				ui.Text(c, field.value).Grow(1).Shrink(1).MinWidth(0).FontSize(smallFontSize + 1)
 			})
 		}

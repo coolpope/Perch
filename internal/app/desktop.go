@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -18,8 +19,8 @@ import (
 )
 
 const (
-	windowWidth   int = 1180
-	windowHeight  int = 780
+	windowWidth   int = 1220
+	windowHeight  int = 790
 	cascadeOffset int = 28
 	// stateKeyBytes is how much of a folder's hash names its window state.
 	stateKeyBytes int = 12
@@ -39,11 +40,39 @@ type Desktop struct {
 	recentFile   string
 	recent       []string
 	sessionDir   string
+	started      bool
+	pendingPaths []string
 }
 
 // NewDesktop returns a desktop with no windows.
 func NewDesktop() *Desktop {
 	return &Desktop{settings: settings.Default()}
+}
+
+// HandleOpenPath opens a folder or file delivered by macOS (for example,
+// dragging a folder onto Perch's Dock or app icon, or choosing Open With).
+// Calls arriving before Start are queued so cold launches open directly into
+// the dropped folder without flashing an empty welcome window.
+func (d *Desktop) HandleOpenPath(target string) {
+	if target == "" {
+		return
+	}
+	if !d.started {
+		if !slices.Contains(d.pendingPaths, target) {
+			d.pendingPaths = append(d.pendingPaths, target)
+		}
+		return
+	}
+	d.openPath(nil, target)
+}
+
+// HandleActivate restores a welcome window on macOS when the user clicks the
+// Dock icon while no Perch windows are open.
+func (d *Desktop) HandleActivate(hasVisibleWindows bool) {
+	if !d.started || hasVisibleWindows || len(d.windows) > 0 {
+		return
+	}
+	d.newWindow()
 }
 
 // windowPlacement is where a new window opens. The state remembered under
@@ -54,17 +83,42 @@ type windowPlacement struct {
 	stateKey string
 }
 
-// Start opens the first window, with the folder named by args, the command
-// line after the program's name, and takes the folders of later launches.
+// Start opens the first window, with the folders or files named by args or
+// queued by the system before launch, and takes later launches.
 func (d *Desktop) Start(args []string) {
 	loadErr := d.loadSettings()
+	d.started = true
 	mygo.App.SetMenu(d.menu())
 	mygo.App.OnSecondInstance(d.openLaunch)
 	mygo.App.OnLocaleChanged(func(string) { mygo.App.SetMenu(d.menu()) })
-	d.openWindow(folderArgument(args, ""))
+	targets := d.collectStartupPaths(args)
+	if len(targets) == 0 {
+		d.openWindow("")
+	} else {
+		for _, target := range targets {
+			d.openPath(nil, target)
+		}
+		if len(d.windows) == 0 {
+			d.openWindow("")
+		}
+	}
 	if loadErr != nil {
 		d.reportSettingsFailure(locales.SettingsReadFailed(), loadErr)
 	}
+}
+
+func (d *Desktop) collectStartupPaths(args []string) []string {
+	var paths []string
+	if arg := folderArgument(args, ""); arg != "" {
+		paths = append(paths, arg)
+	}
+	for _, pending := range d.pendingPaths {
+		if !slices.Contains(paths, pending) {
+			paths = append(paths, pending)
+		}
+	}
+	d.pendingPaths = nil
+	return paths
 }
 
 // loadSettings reads the saved settings and applies their appearance. Perch
@@ -103,9 +157,13 @@ func applyAppearance(appearance settings.Appearance) {
 func (d *Desktop) settingsChanged(next settings.Settings) {
 	shortcutsChanged := !maps.Equal(next.Shortcuts, d.settings.Shortcuts)
 	appearanceChanged := next.Appearance != d.settings.Appearance
+	materialChanged := next.Material != d.settings.Material || next.Theme != d.settings.Theme
 	d.settings = next
 	for _, a := range d.windows {
 		a.setWindowSettings(next)
+		if materialChanged {
+			a.applyWindowMaterial()
+		}
 		a.window.Update(func() {})
 	}
 	if shortcutsChanged {
@@ -141,16 +199,60 @@ func folderArgument(args []string, workingDir string) string {
 	return filepath.Join(workingDir, args[0])
 }
 
-// openLaunch answers another launch of Perch: its folder opens, and a launch
-// without one brings the last window forward.
+// openLaunch answers another launch of Perch: its folder or file opens, and a
+// launch without one brings the last window forward.
 func (d *Desktop) openLaunch(args []string, workingDir string) {
-	folder := folderArgument(args, workingDir)
-	if folder != "" {
-		d.openFolder(nil, folder)
+	target := folderArgument(args, workingDir)
+	if target != "" {
+		d.openPath(nil, target)
 		return
 	}
 	if a := d.currentApp(nil); a != nil {
 		a.window.Focus()
+	}
+}
+
+// openPath opens a folder as a project window, or opens a single file inside
+// an existing matching project window (or its parent folder).
+func (d *Desktop) openPath(from *App, target string) {
+	abs, err := filepath.Abs(target)
+	if err != nil {
+		d.reportOpenFailure(from, err)
+		return
+	}
+	info, err := os.Stat(abs)
+	if err != nil {
+		d.reportOpenFailure(from, err)
+		return
+	}
+	if info.IsDir() {
+		d.openFolder(from, abs)
+		return
+	}
+	for _, w := range d.windows {
+		if w.root == "" {
+			continue
+		}
+		if relPath, inside := insideProject(w.root, abs); inside {
+			if w.window != nil {
+				w.window.Focus()
+				w.window.Update(func() { w.openFile(relPath) })
+			} else {
+				w.openFile(relPath)
+			}
+			return
+		}
+	}
+	parent := filepath.Dir(abs)
+	fileName := filepath.Base(abs)
+	d.openFolder(from, parent)
+	if index := slices.IndexFunc(d.windows, func(a *App) bool { return a.root == parent }); index >= 0 {
+		w := d.windows[index]
+		if w.window != nil {
+			w.window.Update(func() { w.openFile(fileName) })
+		} else {
+			w.openFile(fileName)
+		}
 	}
 }
 
@@ -338,6 +440,14 @@ func (d *Desktop) menu() *mygo.Menu {
 			d.menuItem(revealInTreeKeys, (*App).revealActiveFile),
 			d.menuItem(splitRightKeys, (*App).splitRight),
 			d.menuItem(splitDownKeys, (*App).splitDown),
+			d.menuItem(focusPaneLeftKeys, func(a *App) { a.focusPaneDirection(-1, 0) }),
+			d.menuItem(focusPaneRightKeys, func(a *App) { a.focusPaneDirection(1, 0) }),
+			d.menuItem(focusPaneUpKeys, func(a *App) { a.focusPaneDirection(0, -1) }),
+			d.menuItem(focusPaneDownKeys, func(a *App) { a.focusPaneDirection(0, 1) }),
+			d.menuItem(zoomPaneKeys, (*App).toggleZoomPane),
+			d.menuItem(equalizePanesKeys, (*App).equalizePanes),
+			d.menuItem(closePaneKeys, (*App).closeFocusedPane),
+			mygo.Separator(),
 			d.menuItem(toggleMarkdownKeys, (*App).toggleMarkdownView),
 			d.menuItem(collapseAllKeys, (*App).collapseFileTree),
 			mygo.Separator(),

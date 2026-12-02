@@ -44,7 +44,7 @@ const (
 // settingsNavItem is a page in the list beside the settings.
 type settingsNavItem struct {
 	page  settingsPage
-	icon  *ui.SVG
+	icon  chromeIcon
 	label string
 }
 
@@ -58,11 +58,11 @@ type settingLine struct {
 
 func settingsNavItems() []settingsNavItem {
 	return []settingsNavItem{
-		{settingsAppearance, iconPalette, locales.SectionAppearance()},
-		{settingsEditor, iconCode, locales.SectionEditor()},
-		{settingsReading, iconBook, locales.SectionReading()},
-		{settingsLanguages, iconBraces, locales.SettingLanguageServers()},
-		{settingsShortcuts, iconKeyboard, locales.SectionShortcuts()},
+		{settingsAppearance, symPalette, locales.SectionAppearance()},
+		{settingsEditor, symCode, locales.SectionEditor()},
+		{settingsReading, symBook, locales.SectionReading()},
+		{settingsLanguages, symBraces, locales.SettingLanguageServers()},
+		{settingsShortcuts, symKeyboard, locales.SectionShortcuts()},
 	}
 }
 
@@ -148,7 +148,7 @@ func (a *App) diffLayoutButtonView(c *ui.Context) {
 	if split {
 		label = locales.SwitchToUnifiedDiff()
 	}
-	if a.pathBarButton(c, iconColumns, label, split).Clicked() {
+	if a.pathBarButton(c, symSplitRight, label, split).Clicked() {
 		a.toggleDiffLayout()
 	}
 }
@@ -182,12 +182,11 @@ func (a *App) settingsView(c *ui.Context) {
 	if !a.settingsOpen {
 		return
 	}
-	colors := a.look.palette
 	ui.DialogBase(c, &a.settingsOpen, func(backdrop ui.Element, panel ui.Element) {
-		backdrop.Background(ui.RGBA(0, 0, 0, 0.28))
+		backdrop.Background(ui.RGBA(0, 0, 0, 0.24))
 		panel.WidthPercent(settingsWidthPart).MaxWidth(settingsMaxWidth).HeightPercent(settingsHeightPart).MaxHeight(settingsMaxHeight).
-			Background(colors.background).Radius(radiusDialog).Border(1, colors.border).Clip().
-			Shadow(0, 18, 48, 0, ui.RGBA(0, 0, 0, 0.28)).Label(locales.SettingsTitle())
+			Clip().Label(locales.SettingsTitle())
+		a.glassOverlay(panel, radiusDialog)
 		ui.Row(c).Fill().Children(func() {
 			a.settingsRailView(c)
 			a.settingsPageView(c)
@@ -195,12 +194,22 @@ func (a *App) settingsView(c *ui.Context) {
 	})
 }
 
-// settingsRailView lists the pages of the settings.
+// settingsRailView lists the pages of the settings over the Liquid Glass rail.
 func (a *App) settingsRailView(c *ui.Context) {
 	colors := a.look.palette
-	ui.Column(c).Width(settingsRailWidth).Shrink(0).FillHeight().Gap(2).Padding(14, 10).Background(colors.sidebar).
-		BorderWidth(0, 1, 0, 0).BorderColor(colors.border).Children(func() {
-		ui.Text(c, locales.SettingsTitle()).FontSize(15).FontWeight(600).Padding(4, 8, 12, 8)
+	rail := ui.Column(c).Width(settingsRailWidth).Shrink(0).FillHeight().Gap(3).Padding(16, 10).
+		BorderWidth(0, 1, 0, 0).BorderColor(colors.chromeBorder)
+	if a.usesGlassChrome() {
+		if a.look.theme.Dark {
+			rail.Background(ui.RGBA(20, 22, 27, 0.72))
+		} else {
+			rail.Background(ui.RGBA(243, 245, 249, 0.84))
+		}
+	} else {
+		rail.Background(colors.sidebar)
+	}
+	rail.Children(func() {
+		ui.Text(c, locales.SettingsTitle()).FontSize(15).FontWeight(600).Padding(4, 10, 12, 10)
 		for _, item := range settingsNavItems() {
 			c.Key(item.label)
 			a.settingsNavRow(c, item)
@@ -211,9 +220,12 @@ func (a *App) settingsRailView(c *ui.Context) {
 func (a *App) settingsNavRow(c *ui.Context, item settingsNavItem) {
 	colors := a.look.palette
 	chosen := a.settingsPage == item.page
-	row := ui.Row(c).FillWidth().Height(settingsNavHeight).Gap(9).Padding(0, 8).AlignItems(ui.Center).Radius(radiusControl).Label(item.label)
-	if chosen || row.Hovered() {
-		row.Background(colors.hover)
+	row := ui.Row(c).FillWidth().Height(settingsNavHeight).Gap(9).Padding(0, 10).AlignItems(ui.Center).Radius(radiusControl).Label(item.label)
+	switch {
+	case chosen:
+		row.Background(colors.accent.Alpha(0.14))
+	case row.Hovered():
+		row.Background(colors.glassHover)
 	}
 	if row.Clicked() {
 		a.chooseSettingsPage(item.page)
@@ -221,9 +233,9 @@ func (a *App) settingsNavRow(c *ui.Context, item settingsNavItem) {
 	row.Children(func() {
 		tint, weight := colors.muted, 400
 		if chosen {
-			tint, weight = colors.text, 600
+			tint, weight = a.activeAccent(c), 600
 		}
-		ui.Icon(c, item.icon).FontSize(15).TextColor(tint).Shrink(0)
+		chromeIconView(c, item.icon, 14, tint)
 		ui.Text(c, item.label).FontWeight(weight).TextColor(tint).MaxLines(1)
 	})
 }
@@ -232,22 +244,23 @@ func (a *App) settingsNavRow(c *ui.Context, item settingsNavItem) {
 func (a *App) settingsPageView(c *ui.Context) {
 	colors := a.look.palette
 	title := settingsNavItems()[a.settingsPage].label
-	ui.Column(c).Grow(1).Shrink(1).Basis(0).MinWidth(0).FillHeight().Children(func() {
-		ui.Row(c).FillWidth().Height(56).Shrink(0).Padding(0, 14, 0, settingsPagePad).AlignItems(ui.Center).Children(func() {
+	ui.Column(c).Grow(1).Shrink(1).Basis(0).MinWidth(0).FillHeight().Background(colors.background).Children(func() {
+		ui.Row(c).FillWidth().Height(54).Shrink(0).Padding(0, 14, 0, settingsPagePad).AlignItems(ui.Center).
+			BorderWidth(0, 0, 1, 0).BorderColor(colors.border).Children(func() {
 			ui.Text(c, title).FontSize(16).FontWeight(600)
 			ui.Spacer(c)
 			button := ui.Box(c).Size(26, 26).Center().Radius(radiusSmall).Label(locales.CloseSettings())
 			if button.Hovered() {
-				button.Background(colors.hover)
+				button.Background(colors.glassHover)
 			}
 			if button.Clicked() {
 				a.settingsOpen = false
 			}
-			button.Children(func() { ui.Icon(c, iconClose).FontSize(14).TextColor(colors.muted) })
+			button.Children(func() { chromeIconView(c, symClose, 12, colors.muted) })
 		})
 		c.Key(title + a.shortcutEdit.action.id)
 		ui.Scroll(c).FillWidth().Grow(1).Basis(0).MinHeight(0).Children(func() {
-			ui.Column(c).FillWidth().Gap(20).Padding(2, settingsPagePad, settingsPagePad, settingsPagePad).Children(func() {
+			ui.Column(c).FillWidth().Gap(20).Padding(16, settingsPagePad, settingsPagePad, settingsPagePad).Children(func() {
 				a.settingsPageContent(c)
 			})
 		})
@@ -274,6 +287,7 @@ func (a *App) settingsPageContent(c *ui.Context) {
 	default:
 		a.themeGroup(c)
 		a.settingsGroup(c, "",
+			settingLine{label: locales.SettingMaterial(), detail: locales.SettingMaterialDetail(), control: func() { a.materialControl(c) }},
 			settingLine{label: locales.SettingColorMode(), control: func() { a.appearanceControl(c) }},
 			settingLine{label: locales.SettingLanguage(), control: func() { a.languageControl(c) }},
 		)
@@ -303,7 +317,7 @@ func (a *App) settingsGroup(c *ui.Context, title string, lines ...settingLine) {
 // settingsCard is the rounded surface that groups rows.
 func (a *App) settingsCard(c *ui.Context, rows func()) {
 	colors := a.look.palette
-	ui.Column(c).FillWidth().Radius(radiusCard).Border(1, colors.border).Background(colors.sidebar.Alpha(0.45)).Clip().Children(rows)
+	ui.Column(c).FillWidth().Radius(radiusCard).Border(1, colors.chromeBorder).Background(colors.elevated).Clip().Children(rows)
 }
 
 func (a *App) settingLineView(c *ui.Context, line settingLine, divided bool) {
@@ -389,6 +403,16 @@ func (a *App) languageControl(c *ui.Context) {
 	chosen := choiceControl(c, current, values, locales.FollowSystem(), "English", "简体中文")
 	if chosen != current {
 		a.setLanguage(chosen)
+	}
+}
+
+func (a *App) materialControl(c *ui.Context) {
+	values := []settings.Material{settings.MaterialGlass, settings.MaterialSidebar, settings.MaterialSolid}
+	chosen := choiceControl(c, a.settings.Material, values, locales.MaterialGlass(), locales.MaterialSidebar(), locales.MaterialSolid())
+	if chosen != a.settings.Material {
+		next := a.settings
+		next.Material = chosen
+		a.updateSettings(next)
 	}
 }
 

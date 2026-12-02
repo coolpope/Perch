@@ -22,14 +22,24 @@ const (
 // htmlHeadingSizes are the font sizes of the heading levels, from level 1.
 var htmlHeadingSizes = [...]float32{30, 24, 20, 17, 15, 14}
 
-// attachMarkdownActions makes a document's links and HTML blocks work.
+// attachMarkdownActions makes a document's links, context menus, and HTML blocks work.
 func (a *App) attachMarkdownActions(d *document) {
 	d.markdownOptions.OnLink = func(target string) { a.openLink(d, target) }
+	d.markdownOptions.LinkMenu = func(m *ui.Menu, target string) {
+		if m.Item(locales.OpenLink()).Chosen() {
+			a.openLink(d, target)
+		}
+		if m.Item(locales.CopyLink()).Chosen() {
+			a.copyText(target)
+		}
+		m.Separator()
+		m.EditItems()
+	}
 	d.markdownOptions.HTML = func(c *ui.Context, source string) { a.htmlBlocksView(c, d, source) }
 }
 
-// openLink follows a link of a document: a web address in the browser, and a
-// path to a file of the workspace in a tab.
+// openLink follows a link of a document: an anchor in the same Markdown view,
+// a web address in the browser, or a path to a file of the workspace in a tab.
 func (a *App) openLink(d *document, target string) {
 	address, err := url.Parse(target)
 	if err != nil {
@@ -40,7 +50,12 @@ func (a *App) openLink(d *document, target string) {
 	case "http", "https", "mailto":
 		go a.openExternal(target)
 	case "":
-		a.openRelativeLink(d, address.Path)
+		if address.Path == "" && address.Fragment != "" {
+			d.markdownOptions.Anchor = address.Fragment
+			d.markdownOptions.AnchorVersion++
+			return
+		}
+		a.openRelativeLink(d, address.Path, address.Fragment)
 	default:
 		a.tell(toast{title: locales.LinkUnsupported(address.Scheme), detail: target})
 	}
@@ -53,7 +68,7 @@ func (a *App) openExternal(target string) {
 	}
 }
 
-func (a *App) openRelativeLink(d *document, target string) {
+func (a *App) openRelativeLink(d *document, target string, fragment string) {
 	if target == "" {
 		return
 	}
@@ -65,6 +80,10 @@ func (a *App) openRelativeLink(d *document, target string) {
 	a.openFile(relPath)
 	if current := a.activeDocument(); current != nil && current.path == relPath {
 		a.chooseTab(a.active)
+		if fragment != "" && current.isMarkdown() {
+			current.markdownOptions.Anchor = fragment
+			current.markdownOptions.AnchorVersion++
+		}
 	}
 }
 

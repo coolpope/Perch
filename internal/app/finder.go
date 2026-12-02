@@ -12,13 +12,12 @@ const (
 	finderTopSpace   float32 = 84
 )
 
-// finderPanel builds the floating panel of a finder over a dimmed window.
+// finderPanel builds the Spotlight-style Liquid Glass floating panel of a finder.
 func (a *App) finderPanel(c *ui.Context, open *bool, content func()) {
-	colors := a.look.palette
 	ui.DialogBase(c, open, func(backdrop ui.Element, panel ui.Element) {
 		backdrop.Background(ui.RGBA(0, 0, 0, 0.16)).Justify(ui.Start).Padding(finderTopSpace, 0, 0, 0)
-		panel.Width(finderWidth).Background(colors.background).Radius(radiusDialog).Border(1, colors.border).
-			Shadow(0, 12, 36, 0, ui.RGBA(0, 0, 0, 0.22))
+		panel.Width(finderWidth).Clip()
+		a.glassOverlay(panel, radiusDialog)
 		content()
 	})
 }
@@ -35,9 +34,13 @@ func finderMoveShortcuts(c *ui.Context, move func(int)) {
 
 // finderRow builds one row of a finder, highlighted when it is chosen.
 func (a *App) finderRow(c *ui.Context, chosen int, index int) ui.Element {
+	colors := a.look.palette
 	row := ui.Row(c).FillWidth().Height(finderRowHeight).Gap(9).Padding(0, 10).Radius(radiusControl).AlignItems(ui.Center)
-	if index == chosen {
-		row.Background(a.look.palette.hover)
+	switch {
+	case index == chosen:
+		row.Background(colors.accent.Alpha(0.14))
+	case row.Hovered():
+		row.Background(colors.glassHover)
 	}
 	return row
 }

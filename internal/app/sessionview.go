@@ -274,9 +274,7 @@ func (a *App) addRestoredText(id uint64, tab session.Tab, file workspace.TextFil
 	a.applyRestoredView(d, tab)
 	a.restoreTabState(d, tab)
 	a.documents = append(a.documents, d)
-	if a.active == noDocument {
-		a.active = len(a.documents) - 1
-	}
+	a.attachRestoredDoc(d, false)
 	return d
 }
 
@@ -291,9 +289,7 @@ func (a *App) addRestoredRaster(id uint64, tab session.Tab, file rasterFile) *do
 	d := a.newRasterDocument(tab.Path, file)
 	d.image.silent = true
 	a.documents = append(a.documents, d)
-	if a.active == noDocument {
-		a.active = len(a.documents) - 1
-	}
+	a.attachRestoredDoc(d, false)
 	a.startImageDecode(d, file)
 	return d
 }
@@ -344,7 +340,7 @@ func (a *App) sessionRestored(id uint64, activeRead bool) {
 		return
 	}
 	if !activeRead && len(a.documents) > 0 {
-		a.active = len(a.documents) - 1
+		a.showDocument(a.documents[len(a.documents)-1])
 	}
 	a.session.restoring = false
 	a.session.restoreDone = nil

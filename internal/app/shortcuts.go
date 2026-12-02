@@ -56,8 +56,15 @@ var (
 	goToLineKeys          = shortcutAction{"goToLine", locales.MenuGoToLine, keyCombo{ui.Ctrl, "G"}}
 	toggleSidebarKeys     = shortcutAction{"toggleSidebar", locales.MenuToggleSidebar, keyCombo{ui.Cmd, "B"}}
 	revealInTreeKeys      = shortcutAction{"revealInTree", locales.MenuRevealInTree, keyCombo{ui.Cmd | ui.Shift, "E"}}
-	splitRightKeys        = shortcutAction{"splitRight", locales.MenuSplitRight, keyCombo{ui.Cmd, "\\"}}
-	splitDownKeys         = shortcutAction{"splitDown", locales.MenuSplitDown, keyCombo{0, ""}}
+	splitRightKeys        = shortcutAction{"splitRight", locales.MenuSplitRight, keyCombo{ui.Cmd, "D"}}
+	splitDownKeys         = shortcutAction{"splitDown", locales.MenuSplitDown, keyCombo{ui.Cmd | ui.Shift, "D"}}
+	focusPaneLeftKeys     = shortcutAction{"focusPaneLeft", locales.MenuFocusPaneLeft, keyCombo{ui.Cmd | ui.Alt, "Left"}}
+	focusPaneRightKeys    = shortcutAction{"focusPaneRight", locales.MenuFocusPaneRight, keyCombo{ui.Cmd | ui.Alt, "Right"}}
+	focusPaneUpKeys       = shortcutAction{"focusPaneUp", locales.MenuFocusPaneUp, keyCombo{ui.Cmd | ui.Alt, "Up"}}
+	focusPaneDownKeys     = shortcutAction{"focusPaneDown", locales.MenuFocusPaneDown, keyCombo{ui.Cmd | ui.Alt, "Down"}}
+	zoomPaneKeys          = shortcutAction{"zoomPane", locales.MenuZoomPane, keyCombo{ui.Cmd | ui.Shift, "Enter"}}
+	equalizePanesKeys     = shortcutAction{"equalizePanes", locales.MenuEqualizePanes, keyCombo{ui.Cmd | ui.Shift, "="}}
+	closePaneKeys         = shortcutAction{"closePane", locales.MenuClosePane, keyCombo{ui.Cmd | ui.Alt, "W"}}
 	foldAllKeys           = shortcutAction{"foldAll", locales.MenuFoldAll, keyCombo{0, ""}}
 	unfoldAllKeys         = shortcutAction{"unfoldAll", locales.MenuUnfoldAll, keyCombo{0, ""}}
 	zoomInKeys            = shortcutAction{"zoomIn", locales.MenuZoomIn, keyCombo{ui.Cmd, "="}}
@@ -86,7 +93,7 @@ var shortcutGroups = []struct {
 	{locales.MenuFile, []shortcutAction{openFolderKeys, goToFileKeys, newWindowKeys, saveKeys, copyLineRefKeys, closeTabKeys, reopenClosedTabKeys, closeWindowKeys}},
 	{locales.MenuFind, []shortcutAction{findInFileKeys, findReplaceKeys, findInFilesKeys}},
 	{locales.MenuGo, []shortcutAction{goToLineKeys, goToSymbolKeys, goToProjectSymbolKeys, goToDefinitionKeys, findReferencesKeys, goBackKeys, goForwardKeys}},
-	{locales.MenuView, []shortcutAction{settingsKeys, toggleSidebarKeys, revealInTreeKeys, splitRightKeys, splitDownKeys, toggleMarkdownKeys, collapseAllKeys, foldAllKeys, unfoldAllKeys, zoomInKeys, zoomOutKeys, resetZoomKeys, showChangesKeys, markReviewedKeys, nextChangeKeys, previousChangeKeys}},
+	{locales.MenuView, []shortcutAction{settingsKeys, toggleSidebarKeys, revealInTreeKeys, splitRightKeys, splitDownKeys, focusPaneLeftKeys, focusPaneRightKeys, focusPaneUpKeys, focusPaneDownKeys, zoomPaneKeys, equalizePanesKeys, closePaneKeys, toggleMarkdownKeys, collapseAllKeys, foldAllKeys, unfoldAllKeys, zoomInKeys, zoomOutKeys, resetZoomKeys, showChangesKeys, markReviewedKeys, nextChangeKeys, previousChangeKeys}},
 	{locales.ShortcutTabs, append([]shortcutAction{nextTabKeys, previousTabKeys, cycleNextKeys, cyclePreviousKeys}, numberedTabKeys...)},
 }
 

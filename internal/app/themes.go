@@ -39,22 +39,49 @@ func themeChoices() []themeChoice {
 func paletteFor(theme settings.Theme, dark bool) palette {
 	switch {
 	case theme == settings.ThemePaper && dark:
-		return paperDarkPalette().completed()
+		return paperDarkPalette().completed(true)
 	case theme == settings.ThemePaper:
-		return paperLightPalette().completed()
+		return paperLightPalette().completed(false)
 	case theme == settings.ThemePerch && dark:
-		return perchDarkPalette().completed()
+		return perchDarkPalette().completed(true)
 	case theme == settings.ThemePerch:
-		return perchLightPalette().completed()
+		return perchLightPalette().completed(false)
 	case dark:
-		return grokBotDarkPalette().completed()
+		return grokBotDarkPalette().completed(true)
 	default:
-		return grokBotLightPalette().completed()
+		return grokBotLightPalette().completed(false)
 	}
 }
 
 // completed fills the colors a theme leaves to follow from its others.
-func (p palette) completed() palette {
+func (p palette) completed(dark bool) palette {
+	if p.elevated.A == 0 {
+		p.elevated = p.sidebar
+	}
+	if p.glassHover.A == 0 {
+		if dark {
+			p.glassHover = ui.RGBA(255, 255, 255, 0.075)
+		} else {
+			p.glassHover = ui.RGBA(15, 23, 42, 0.065)
+		}
+	}
+	if p.glassSelected.A == 0 {
+		if dark {
+			p.glassSelected = ui.RGBA(255, 255, 255, 0.12)
+		} else {
+			p.glassSelected = ui.RGBA(15, 23, 42, 0.105)
+		}
+	}
+	if p.chromeBorder.A == 0 {
+		if dark {
+			p.chromeBorder = ui.RGBA(255, 255, 255, 0.11)
+		} else {
+			p.chromeBorder = ui.RGBA(15, 23, 42, 0.09)
+		}
+	}
+	if p.accentText.A == 0 {
+		p.accentText = ui.Hex("#ffffff")
+	}
 	if p.fill.A == 0 {
 		p.fill = p.accent
 	}
@@ -73,70 +100,71 @@ func (p palette) completed() palette {
 	return p
 }
 
-// grokBotLightPalette is the Sand Light of the Grok Bot app: white greys, ink
-// in shades of near-black, near-black buttons and its blue for the accent.
+// grokBotLightPalette matches the Perch Liquid Glass Light design specification.
 func grokBotLightPalette() palette {
 	return palette{
 		background:  ui.Hex("#ffffff"),
-		sidebar:     ui.Hex("#f5f5f5"),
-		hover:       ui.Hex("#e8e8e8"),
-		border:      ui.Hex("#e5e5e5"),
-		text:        ui.Hex("#1c1c1c"),
-		muted:       ui.Hex("#656565"),
-		accent:      ui.Hex("#1680f3"),
-		warning:     ui.Hex("#aa6300"),
-		danger:      ui.Hex("#cd2834"),
-		keyword:     ui.Hex("#7547d0"),
-		typeName:    ui.Hex("#008273"),
-		function:    ui.Hex("#0b6dd3"),
-		str:         ui.Hex("#00854a"),
+		elevated:    ui.Hex("#f8f9fb"),
+		sidebar:     ui.Hex("#f3f4f6"),
+		hover:       ui.Hex("#e9ecf0"),
+		border:      ui.RGBA(15, 23, 42, 0.09),
+		text:        ui.Hex("#18191c"),
+		muted:       ui.Hex("#656a74"),
+		accent:      ui.Hex("#1478f5"),
+		warning:     ui.Hex("#b36b00"),
+		danger:      ui.Hex("#d42b38"),
+		keyword:     ui.Hex("#7644cc"),
+		typeName:    ui.Hex("#007f72"),
+		function:    ui.Hex("#0b68cc"),
+		str:         ui.Hex("#008248"),
 		number:      ui.Hex("#c14c00"),
-		comment:     ui.Hex("#878787"),
-		markup:      ui.Hex("#aa6300"),
-		fill:        ui.Hex("#1c1c1c"),
-		fillHover:   ui.Hex("#363636"),
-		fillPressed: ui.Hex("#525252"),
+		comment:     ui.Hex("#858b96"),
+		markup:      ui.Hex("#b36b00"),
+		code:        ui.Hex("#1f2329"),
+		fill:        ui.Hex("#18191c"),
+		fillHover:   ui.Hex("#32343a"),
+		fillPressed: ui.Hex("#4c4f57"),
 		fillText:    ui.Hex("#ffffff"),
-		gutter:      ui.Hex("#999999"),
-		gutterNow:   ui.Hex("#3d3d3d"),
-		selection:   ui.RGBA(30, 134, 252, 0.20),
-		added:       ui.Hex("#10ab61"),
-		changed:     ui.Hex("#1680f3"),
-		removed:     ui.Hex("#e72e3b"),
+		gutter:      ui.Hex("#9298a4"),
+		gutterNow:   ui.Hex("#18191c"),
+		selection:   ui.RGBA(20, 120, 245, 0.18),
+		added:       ui.Hex("#129b58"),
+		changed:     ui.Hex("#1478f5"),
+		removed:     ui.Hex("#e0313f"),
 	}
 }
 
-// grokBotDarkPalette is the Sand Dark of the Grok Bot app: near-black greys,
-// near-white buttons with dark labels, and code in warm terminal colors.
+// grokBotDarkPalette matches the Perch Liquid Glass Dark design specification.
 func grokBotDarkPalette() palette {
 	return palette{
-		background:  ui.Hex("#161616"),
-		sidebar:     ui.Hex("#0e0e0e"),
-		hover:       ui.Hex("#262626"),
-		border:      ui.Hex("#262626"),
-		text:        ui.Hex("#ededed"),
-		muted:       ui.Hex("#a9a9a9"),
+		background:  ui.Hex("#151619"),
+		elevated:    ui.Hex("#1c1e22"),
+		sidebar:     ui.Hex("#111215"),
+		hover:       ui.Hex("#262930"),
+		border:      ui.RGBA(255, 255, 255, 0.085),
+		text:        ui.Hex("#eceef2"),
+		muted:       ui.Hex("#989fa9"),
 		accent:      ui.Hex("#4d9bff"),
-		warning:     ui.Hex("#e28600"),
-		danger:      ui.Hex("#ff6463"),
-		keyword:     ui.Hex("#bc97ff"),
-		typeName:    ui.Hex("#29c6be"),
-		function:    ui.Hex("#93adff"),
-		str:         ui.Hex("#91c17a"),
-		number:      ui.Hex("#d59556"),
-		comment:     ui.Hex("#8d867e"),
+		warning:     ui.Hex("#eab042"),
+		danger:      ui.Hex("#ff6468"),
+		keyword:     ui.Hex("#c09cff"),
+		typeName:    ui.Hex("#33cbbd"),
+		function:    ui.Hex("#8fb0ff"),
+		str:         ui.Hex("#93c47d"),
+		number:      ui.Hex("#db9c5c"),
+		comment:     ui.Hex("#7e838c"),
 		markup:      ui.Hex("#cfb47c"),
-		code:        ui.Hex("#d7d1c9"),
-		fill:        ui.Hex("#f5f5f5"),
-		fillHover:   ui.Hex("#dbdbdb"),
-		fillPressed: ui.Hex("#c1c1c1"),
-		fillText:    ui.Hex("#161616"),
-		gutter:      ui.Hex("#5c5c5c"),
-		gutterNow:   ui.Hex("#c1c1c1"),
-		selection:   ui.RGBA(24, 132, 252, 0.30),
-		added:       ui.Hex("#00ba69"),
+		code:        ui.Hex("#dcd8d2"),
+		fill:        ui.Hex("#f0f2f6"),
+		fillHover:   ui.Hex("#d8dce4"),
+		fillPressed: ui.Hex("#bfc5d0"),
+		fillText:    ui.Hex("#141518"),
+		gutter:      ui.Hex("#676d78"),
+		gutterNow:   ui.Hex("#eceef2"),
+		selection:   ui.RGBA(77, 155, 255, 0.24),
+		added:       ui.Hex("#20c474"),
 		changed:     ui.Hex("#4d9bff"),
-		removed:     ui.Hex("#ff6463"),
+		removed:     ui.Hex("#ff6468"),
 	}
 }
 
@@ -144,13 +172,14 @@ func grokBotDarkPalette() palette {
 // blue accent, under a fine grain.
 func paperLightPalette() palette {
 	return palette{
-		background: ui.Hex("#F4F4F4"),
-		sidebar:    ui.Hex("#EDEDED"),
-		hover:      ui.Hex("#DDDDDD"),
-		border:     ui.Hex("#DDDDDD"),
+		background: ui.Hex("#f4f4f2"),
+		elevated:   ui.Hex("#ecece9"),
+		sidebar:    ui.Hex("#e8e8e5"),
+		hover:      ui.Hex("#deded9"),
+		border:     ui.RGBA(15, 23, 42, 0.09),
 		text:       ui.Hex("#111111"),
 		muted:      ui.Hex("#666666"),
-		accent:     ui.Hex("#447DFC"),
+		accent:     ui.Hex("#3d75f0"),
 		warning:    ui.Hex("#8A5A00"),
 		danger:     ui.Hex("#B3261E"),
 		keyword:    ui.Hex("#2F5FD0"),
@@ -168,10 +197,11 @@ func paperLightPalette() palette {
 // paperDarkPalette is the paper theme on a dark sheet.
 func paperDarkPalette() palette {
 	return palette{
-		background: ui.Hex("#161616"),
-		sidebar:    ui.Hex("#1D1D1D"),
+		background: ui.Hex("#181818"),
+		elevated:   ui.Hex("#202020"),
+		sidebar:    ui.Hex("#141414"),
 		hover:      ui.Hex("#2C2C2C"),
-		border:     ui.Hex("#2C2C2C"),
+		border:     ui.RGBA(255, 255, 255, 0.09),
 		text:       ui.Hex("#EDEDED"),
 		muted:      ui.Hex("#A0A0A0"),
 		accent:     ui.Hex("#7AA2FF"),
@@ -192,13 +222,14 @@ func paperDarkPalette() palette {
 // perchLightPalette is warm paper with the blue of the app icon.
 func perchLightPalette() palette {
 	return palette{
-		background: ui.Hex("#FBFAF7"),
-		sidebar:    ui.Hex("#F3F1EB"),
-		hover:      ui.Hex("#E9E6DE"),
-		border:     ui.Hex("#E5E1D8"),
-		text:       ui.Hex("#2B2925"),
-		muted:      ui.Hex("#7D776C"),
-		accent:     ui.Hex("#1464F0"),
+		background: ui.Hex("#fbfaf7"),
+		elevated:   ui.Hex("#f3f1eb"),
+		sidebar:    ui.Hex("#efece5"),
+		hover:      ui.Hex("#e7e3da"),
+		border:     ui.RGBA(42, 40, 36, 0.10),
+		text:       ui.Hex("#2a2824"),
+		muted:      ui.Hex("#787268"),
+		accent:     ui.Hex("#1464f0"),
 		warning:    ui.Hex("#9A6A10"),
 		danger:     ui.Hex("#B3382C"),
 		keyword:    ui.Hex("#A8461F"),
@@ -214,13 +245,14 @@ func perchLightPalette() palette {
 // perchDarkPalette is warm graphite with the blue of the app icon.
 func perchDarkPalette() palette {
 	return palette{
-		background: ui.Hex("#1C1B19"),
-		sidebar:    ui.Hex("#171614"),
-		hover:      ui.Hex("#2A2926"),
-		border:     ui.Hex("#2E2C29"),
-		text:       ui.Hex("#E7E2D9"),
-		muted:      ui.Hex("#928C80"),
-		accent:     ui.Hex("#4A9DFF"),
+		background: ui.Hex("#1c1b19"),
+		elevated:   ui.Hex("#24221f"),
+		sidebar:    ui.Hex("#161513"),
+		hover:      ui.Hex("#2d2b27"),
+		border:     ui.RGBA(255, 250, 240, 0.095),
+		text:       ui.Hex("#e7e2d9"),
+		muted:      ui.Hex("#938d82"),
+		accent:     ui.Hex("#4a9dff"),
 		warning:    ui.Hex("#D9A441"),
 		danger:     ui.Hex("#E5705F"),
 		keyword:    ui.Hex("#E59068"),
@@ -277,15 +309,30 @@ func (a *App) grainView(c *ui.Context) {
 		})
 }
 
-// themePreview draws a small window in a theme's colors.
+// themePreview draws a small macOS Tahoe glass-sidebar + floating-stage window
+// in a theme's colors.
 func themePreview(p *ui.Painter, r ui.Rect, colors palette) {
 	p.Fill(r, colors.sidebar, 0)
-	rail := r.W * 0.3
-	panel := ui.Rect{X: r.X + rail, Y: r.Y + 10, W: r.W - rail - 6, H: r.H - 16}
-	p.Fill(panel, colors.background, 5)
-	for row, width := range []float32{0.62, 0.46, 0.7} {
-		bar := ui.Rect{X: r.X + 8, Y: r.Y + 16 + float32(row)*11, W: (rail - 14) * width * 1.3, H: 4}
-		p.Fill(bar, colors.muted.Alpha(0.55), 2)
+	rail := r.W * 0.30
+	// Mini traffic light dots in the glass sidebar header.
+	for i, c := range []ui.Color{ui.Hex("#FF5F57"), ui.Hex("#FEBC2E"), ui.Hex("#28C840")} {
+		p.Fill(ui.Rect{X: r.X + 7 + float32(i)*6, Y: r.Y + 7, W: 3.5, H: 3.5}, c, 1.75)
+	}
+	// Floating rounded editor stage card.
+	panel := ui.Rect{X: r.X + rail + 2, Y: r.Y + 5, W: r.W - rail - 7, H: r.H - 10}
+	p.Fill(panel, colors.background, 7)
+	// Pill tab strip inside the stage header.
+	p.Fill(ui.Rect{X: panel.X + 6, Y: panel.Y + 5, W: 26, H: 7}, colors.elevated, 3.5)
+	p.Fill(ui.Rect{X: panel.X + 35, Y: panel.Y + 5, W: 20, H: 7}, colors.glassHover, 3.5)
+	p.Fill(ui.Rect{X: panel.X, Y: panel.Y + 15, W: panel.W, H: 1}, colors.border, 0)
+	// Sidebar rows.
+	for row, width := range []float32{0.68, 0.50, 0.74, 0.42} {
+		bar := ui.Rect{X: r.X + 8, Y: r.Y + 20 + float32(row)*11, W: (rail - 14) * width * 1.25, H: 4}
+		tint := colors.muted.Alpha(0.55)
+		if row == 1 {
+			tint = colors.accent.Alpha(0.85)
+		}
+		p.Fill(bar, tint, 2)
 	}
 	lines := []struct {
 		indent float32
@@ -305,10 +352,10 @@ func themePreview(p *ui.Painter, r ui.Rect, colors palette) {
 			if width <= 0 {
 				break
 			}
-			p.Fill(ui.Rect{X: x, Y: panel.Y + 8 + float32(row)*10, W: width, H: 4}, part, 2)
+			p.Fill(ui.Rect{X: x, Y: panel.Y + 22 + float32(row)*10, W: width, H: 4}, part, 2)
 			x += width + 4
 		}
 	}
 	dot := ui.Rect{X: panel.X + panel.W - 22, Y: panel.Y + panel.H - 12, W: 16, H: 7}
-	p.Fill(dot, colors.fill, 3.5)
+	p.Fill(dot, colors.accent, 3.5)
 }

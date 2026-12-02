@@ -181,28 +181,39 @@ func (a *App) setDirReviewed(dir string, reviewed bool) {
 	})
 }
 
-// changesToolbarView shows the review progress and the tree / unread toggles.
+// changesToolbarView shows the review progress, thin progress bar, and the tree / unread toggles.
 func (a *App) changesToolbarView(c *ui.Context) {
 	r := &a.review
+	colors := a.look.palette
 	changes := r.listing.Changes
-	ui.Row(c).FillWidth().Shrink(0).Padding(0, 8, 4, 14).Gap(4).AlignItems(ui.Center).Children(func() {
-		if r.compare == compareReview {
-			read := len(changes) - unreadCount(changes)
-			ui.Text(c, locales.ReviewProgress(read, len(changes))).
-				FontSize(smallFontSize - 1).TextColor(a.look.palette.muted).MaxLines(1).Shrink(1)
-		}
-		ui.Spacer(c)
-		if r.compare == compareReview {
-			if a.pathBarButton(c, iconEyeOff, locales.HideReviewed(), r.unreadOnly).Clicked() {
-				r.unreadOnly = !r.unreadOnly
+	read := len(changes) - unreadCount(changes)
+	ui.Column(c).FillWidth().Shrink(0).Gap(5).Padding(0, 10, 6, 12).Children(func() {
+		ui.Row(c).FillWidth().Gap(4).AlignItems(ui.Center).Children(func() {
+			if r.compare == compareReview {
+				ui.Text(c, locales.ReviewProgress(read, len(changes))).
+					FontSize(smallFontSize - 1).TextColor(colors.muted).MaxLines(1).Shrink(1)
 			}
-		}
-		treeTip := locales.ChangeViewTree()
-		if r.treeView {
-			treeTip = locales.ChangeViewFlat()
-		}
-		if a.pathBarButton(c, iconTree, treeTip, r.treeView).Clicked() {
-			r.treeView = !r.treeView
+			ui.Spacer(c)
+			if r.compare == compareReview {
+				if a.pathBarButton(c, symEyeOff, locales.HideReviewed(), r.unreadOnly).Clicked() {
+					r.unreadOnly = !r.unreadOnly
+				}
+			}
+			treeTip := locales.ChangeViewTree()
+			if r.treeView {
+				treeTip = locales.ChangeViewFlat()
+			}
+			if a.pathBarButton(c, symTree, treeTip, r.treeView).Clicked() {
+				r.treeView = !r.treeView
+			}
+		})
+		if r.compare == compareReview && len(changes) > 0 {
+			pct := float32(read) / float32(len(changes)) * 100
+			ui.Box(c).FillWidth().Height(3).Radius(2).Background(colors.glassHover).Clip().Children(func() {
+				if pct > 0 {
+					ui.Box(c).WidthPercent(pct).FillHeight().Radius(2).Background(a.activeAccent(c))
+				}
+			})
 		}
 	})
 }
@@ -224,7 +235,7 @@ func (a *App) changeTreeDirRowView(c *ui.Context, item changeTreeRow) {
 	row := ui.Row(c).FillWidth().Height(changeRowHeight).Gap(6).
 		Padding(0, 8, 0, 8+float32(item.depth)*changeTreeIndent).Radius(radiusControl).AlignItems(ui.Center)
 	if row.Hovered() {
-		row.Background(colors.hover.Alpha(0.5))
+		row.Background(colors.glassHover)
 	}
 	rowClicked := row.Clicked()
 	markClicked := false
@@ -232,11 +243,11 @@ func (a *App) changeTreeDirRowView(c *ui.Context, item changeTreeRow) {
 		if reviewing {
 			markClicked = a.dirMarkView(c, item.dir, allReviewed)
 		}
-		chevron := iconChevronDown
+		chevron := symChevronDown
 		if collapsed {
-			chevron = iconChevronRight
+			chevron = symChevronRight
 		}
-		ui.Icon(c, chevron).FontSize(12).TextColor(colors.muted).Shrink(0)
+		chromeIconView(c, chevron, 11, colors.muted)
 		a.folderIconView(c, path.Base(item.dir), !collapsed)
 		label := ui.Text(c, item.label).FontSize(smallFontSize).MaxLines(1).Shrink(1).MinWidth(0)
 		if reviewing && allReviewed {
@@ -260,15 +271,15 @@ func (a *App) changeTreeDirRowView(c *ui.Context, item changeTreeRow) {
 func (a *App) dirMarkView(c *ui.Context, dir string, reviewed bool) bool {
 	colors := a.look.palette
 	label := locales.MarkFolderReviewed(dir)
-	icon, color := iconCircle, colors.muted
+	icon, color := symCircle, colors.muted
 	if reviewed {
 		label = locales.MarkFolderUnread(dir)
-		icon, color = iconCheck, colors.accent
+		icon, color = symCheck, a.activeAccent(c)
 	}
 	button := ui.Box(c).Size(changeMarkSize, changeMarkSize).Center().Shrink(0).Label(label)
 	clicked := button.Clicked()
 	button.Children(func() {
-		ui.Icon(c, icon).FontSize(iconFontSize).TextColor(color)
+		chromeIconView(c, icon, iconFontSize, color)
 	})
 	return clicked
 }
@@ -282,9 +293,9 @@ func (a *App) changeTreeFileRowView(c *ui.Context, item changeTreeRow) {
 		Padding(0, 8, 0, 8+float32(item.depth)*changeTreeIndent).Radius(radiusControl).AlignItems(ui.Center)
 	switch {
 	case selected:
-		row.Background(colors.hover)
+		row.Background(colors.glassSelected)
 	case row.Hovered():
-		row.Background(colors.hover.Alpha(0.5))
+		row.Background(colors.glassHover)
 	}
 	rowClicked := row.Clicked()
 	markClicked := false

@@ -204,6 +204,9 @@ func gitBranch(root string) string {
 
 // recordRecent puts a folder at the top of the recent projects.
 func (d *Desktop) recordRecent(root string) {
+	if len(d.windows) > 0 && d.windows[0].window != nil {
+		_ = mygo.App.AddRecentDocument(root)
+	}
 	next := addRecent(d.recent, root)
 	if slices.Equal(next, d.recent) {
 		return
@@ -314,9 +317,9 @@ func (a *App) recentProjectsView(c *ui.Context) {
 	}
 	colors := a.look.palette
 	_, height := c.Size()
-	ui.Box(c).Height(8)
-	ui.Text(c, locales.RecentProjects()).FontSize(smallFontSize).TextColor(colors.muted).Width(recentRowWidth).Padding(0, 8)
-	ui.Scroll(c).Width(recentRowWidth).Height(recentListHeight(len(projects), height)).Label(locales.RecentProjects()).Children(func() {
+	ui.Box(c).FillWidth().Height(1).Margin(8, 0, 4, 0).Background(colors.chromeBorder)
+	ui.Text(c, locales.RecentProjects()).FontSize(smallFontSize-1).FontWeight(600).TextColor(colors.muted).FillWidth().Padding(0, 8)
+	ui.Scroll(c).FillWidth().Height(recentListHeight(len(projects), height)).Label(locales.RecentProjects()).Children(func() {
 		ui.Column(c).FillWidth().Gap(recentListGap).Children(func() {
 			now := time.Now()
 			for place, project := range projects {
@@ -337,13 +340,13 @@ func recentListHeight(count int, windowHeight float32) float32 {
 func (a *App) recentProjectRow(c *ui.Context, project recentProject, place int, now time.Time) {
 	colors := a.look.palette
 	name := filepath.Base(project.root)
-	row := ui.ButtonBase(c.Key(project.root)).Width(recentRowWidth).Height(recentRowHeight).Gap(9).Padding(6, 8).Radius(radiusControl).Label(name)
+	row := ui.ButtonBase(c.Key(project.root)).FillWidth().Height(recentRowHeight).Gap(9).Padding(6, 8).Radius(radiusControl).Label(name)
 	if row.Hovered() {
-		row.Background(colors.hover)
+		row.Background(colors.glassHover)
 	}
 	clicked := row.Clicked()
 	row.Children(func() {
-		ui.Icon(c, iconFolder).FontSize(iconFontSize).TextColor(colors.accent)
+		chromeIconView(c, symFolder, iconFontSize, a.activeAccent(c))
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(1).Children(func() {
 			ui.Text(c, name).FontWeight(500).MaxLines(1)
 			ui.Text(c, shortenProjectPath(project.root)).FontSize(smallFontSize - 1).TextColor(colors.muted).MaxLines(1)

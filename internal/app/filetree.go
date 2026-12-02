@@ -122,6 +122,15 @@ func mustMenuIcon(icon *ui.SVG) *mygo.MenuIcon {
 // fileMenu fills the context menu of a tree row, or of the project root.
 func (a *App) fileMenu(m *ui.Menu, target string) {
 	icons := menuIcons()
+	if target != "." && !a.entries[target].IsDir {
+		if m.Item(locales.OpenInSplitRight()).Chosen() {
+			a.openFileInSplit(target, axisHorizontal)
+		}
+		if m.Item(locales.OpenInSplitDown()).Chosen() {
+			a.openFileInSplit(target, axisVertical)
+		}
+		m.Separator()
+	}
 	if m.Item(locales.FileMenuNewFile()).Icon(icons.newFile).Chosen() {
 		a.startCreate(fileActionNewFile, target)
 	}
@@ -196,21 +205,21 @@ func (a *App) startCreate(action fileAction, target string) {
 // fileTreeToolbarView builds the buttons over the file tree: new items go in
 // the chosen folder, or beside the chosen file, or at the top.
 func (a *App) fileTreeToolbarView(c *ui.Context) {
-	if a.pathBarButton(c, iconFilePlus, locales.FileMenuNewFile(), false).Clicked() {
+	if a.pathBarButton(c, symFilePlus, locales.FileMenuNewFile(), false).Clicked() {
 		a.startCreate(fileActionNewFile, cmp.Or(a.selectedTreePath(), "."))
 	}
-	if a.pathBarButton(c, iconFolderPlus, locales.FileMenuNewFolder(), false).Clicked() {
+	if a.pathBarButton(c, symFolderPlus, locales.FileMenuNewFolder(), false).Clicked() {
 		a.startCreate(fileActionNewFolder, cmp.Or(a.selectedTreePath(), "."))
 	}
 	if d := a.activeDocument(); d != nil && !d.external {
-		if a.pathBarButton(c, iconLocate, locales.MenuRevealInTree(), false).Clicked() {
+		if a.pathBarButton(c, symLocate, locales.MenuRevealInTree(), false).Clicked() {
 			a.revealInTree(d.path)
 		}
 	}
-	if a.pathBarButton(c, iconRefresh, locales.RefreshFileTree(), false).Clicked() {
+	if a.pathBarButton(c, symRefresh, locales.RefreshFileTree(), false).Clicked() {
 		a.refreshFileTree()
 	}
-	if a.pathBarButton(c, iconCollapse, locales.CollapseAll(), false).Clicked() {
+	if a.pathBarButton(c, symCollapse, locales.CollapseAll(), false).Clicked() {
 		a.collapseFileTree()
 	}
 }

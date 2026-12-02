@@ -9,8 +9,10 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -23,7 +25,7 @@ import (
 )
 
 const (
-	initialSidebarWidth float32 = 248
+	initialSidebarWidth float32 = 264
 	noRow               int     = -1
 	noDocument          int     = -1
 )
@@ -38,6 +40,7 @@ type App struct {
 	desktop *Desktop
 	window  *mygo.Window
 	root    string
+	branch  string
 
 	entries       map[string]workspace.Entry
 	children      map[string][]string
@@ -86,6 +89,7 @@ type App struct {
 	// languageFile is the person's configuration of language servers, empty
 	// when there is no place for one.
 	languageFile string
+	lspCache     lspStatusCache
 	// chosenLanguage and setLanguage read and change the language the person
 	// chose, empty while Perch follows the system.
 	chosenLanguage func() string
@@ -93,8 +97,8 @@ type App struct {
 
 	documents []*document
 	active    int
-	// split is the other pane while the panel is split.
-	split splitState
+	// panes is the recursive tree of independent editor islands.
+	panes paneManager
 	// caretWord is where the other places of the word at the caret show.
 	caretWord caretWordState
 	// notice is a failure that stays until it is dismissed.
@@ -145,6 +149,7 @@ func New() *App {
 	a.post = func(action func()) { a.window.Update(action) }
 	a.after = func(time.Duration, func()) {}
 	a.session.init()
+	a.panes.reset()
 	language := ""
 	a.chosenLanguage = func() string { return language }
 	a.setLanguage = func(tag string) { language = tag }
@@ -178,6 +183,7 @@ func (a *App) loadFolder(root string) error {
 	a.sidebarTab = sidebarFiles
 	a.sidebarHidden = false
 	a.root = absolute
+	a.branch = readGitBranch(absolute)
 	a.entries = map[string]workspace.Entry{}
 	a.children = map[string][]string{}
 	a.fileIcons = fileIconCache{}
@@ -193,7 +199,7 @@ func (a *App) loadFolder(root string) error {
 	a.recentFiles = nil
 	a.documents = nil
 	a.active = noDocument
-	a.split = splitState{}
+	a.panes.reset()
 	a.caretWord = caretWordState{}
 	a.notice = toast{}
 	a.brief = toast{}
@@ -228,7 +234,7 @@ func (a *App) openFile(relPath string) {
 	a.leaveGitView()
 	index := slices.IndexFunc(a.documents, func(d *document) bool { return d.path == relPath })
 	if index != noDocument {
-		a.active = index
+		a.attachDocToFocusedPane(a.documents[index])
 		a.recordRecentFile(relPath)
 		a.brief = toast{}
 		return
@@ -255,7 +261,7 @@ func (a *App) openFile(relPath string) {
 		d.markdownView = markdownSource
 	}
 	a.documents = append(a.documents, d)
-	a.active = len(a.documents) - 1
+	a.attachDocToFocusedPane(d)
 	a.recordRecentFile(relPath)
 }
 
@@ -338,16 +344,6 @@ func (a *App) saveAll() bool {
 	return saved
 }
 
-// requestCloseTab closes a document, asking first when it has unsaved edits.
-func (a *App) requestCloseTab(d *document) {
-	if d.modified() {
-		a.closingDocument = d
-		a.askCloseTab = true
-		return
-	}
-	a.closeTab(d)
-}
-
 // closeActiveTab handles the File menu's close command. Dismiss dialogs in
 // reverse drawing order, then the visible panel, before touching a document.
 func (a *App) closeActiveTab() {
@@ -377,9 +373,14 @@ func (a *App) closeActiveTab() {
 	case a.pathPopover != nil && *a.pathPopover:
 		*a.pathPopover = false
 	default:
-		if d := a.activeDocument(); d != nil {
-			a.requestCloseTab(d)
+		pane := a.focusedPane()
+		if pane.activeDoc() == nil {
+			if a.panes.isSplit() {
+				a.closePane(pane.id)
+			}
+			return
 		}
+		a.requestClosePaneTab(pane, pane.active)
 	}
 }
 
@@ -395,11 +396,13 @@ func (a *App) closeTabUnrecorded(d *document) {
 		return
 	}
 	a.documents = slices.Delete(slices.Clone(a.documents), index, index+1)
-	a.active = activeAfterClose(a.active, index, len(a.documents))
-	if a.active == noDocument {
-		a.closeSplit()
+	a.removeDocFromAllPanes(d)
+	if len(a.documents) == 0 {
+		a.panes.reset()
+		a.active = noDocument
 	}
 	a.treeRow = noRow
+	a.notifyDocumentClosed(d)
 	if d.image != nil {
 		d.image.release()
 	}
@@ -548,4 +551,57 @@ func (a *App) watchEnded(ctx context.Context, root string, err error) {
 	a.window.Update(func() {
 		a.notice = toast{title: locales.LiveUpdatesStopped(), detail: fmt.Sprintf("%s: %v", root, err)}
 	})
+}
+
+func (a *App) displayBranch() string {
+	if a.review.head.Branch != "" {
+		return a.review.head.Branch
+	}
+	return a.branch
+}
+
+// readGitBranch reads the repository's current branch name directly from
+// .git/HEAD (handling subdirectories and linked worktrees) without spawning git.
+func readGitBranch(root string) string {
+	dir := root
+	for {
+		gitPath := filepath.Join(dir, ".git")
+		info, err := os.Stat(gitPath)
+		if err == nil {
+			gitDir := gitPath
+			if !info.IsDir() {
+				raw, err := os.ReadFile(gitPath)
+				if err != nil {
+					return ""
+				}
+				line := strings.TrimSpace(string(raw))
+				target, ok := strings.CutPrefix(line, "gitdir:")
+				if !ok {
+					return ""
+				}
+				target = strings.TrimSpace(target)
+				if !filepath.IsAbs(target) {
+					target = filepath.Join(dir, target)
+				}
+				gitDir = target
+			}
+			headBytes, err := os.ReadFile(filepath.Join(gitDir, "HEAD"))
+			if err != nil {
+				return ""
+			}
+			head := strings.TrimSpace(string(headBytes))
+			if branch, ok := strings.CutPrefix(head, "ref: refs/heads/"); ok {
+				return branch
+			}
+			if len(head) >= 7 {
+				return head[:7]
+			}
+			return ""
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return ""
+		}
+		dir = parent
+	}
 }

@@ -40,6 +40,7 @@ type outlineSymbol struct {
 	name      string
 	container string
 	kind      outlineKind
+	level     int
 	span      lsp.Range
 	extent    lsp.Range
 }
@@ -302,7 +303,7 @@ func markdownOutlineSymbols(d *document) []outlineSymbol {
 			container = symbols[stack[len(stack)-1].index].name
 		}
 		symbols = append(symbols, outlineSymbol{
-			name: name, container: container, kind: outlineHeading,
+			name: name, container: container, kind: outlineHeading, level: block.Level,
 			span:   lsp.Range{Start: start, End: start},
 			extent: lsp.Range{Start: start, End: endOfDocument},
 		})

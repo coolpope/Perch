@@ -12,6 +12,7 @@ type Capabilities struct {
 	Hover           bool
 	DocumentSymbol  bool
 	WorkspaceSymbol bool
+	Completion      bool
 }
 
 // providerCapability reads whether the server offers a protocol provider.
@@ -39,6 +40,7 @@ func parseCapabilities(result json.RawMessage) (Capabilities, error) {
 			Hover           providerCapability `json:"hoverProvider"`
 			DocumentSymbol  providerCapability `json:"documentSymbolProvider"`
 			WorkspaceSymbol providerCapability `json:"workspaceSymbolProvider"`
+			Completion      providerCapability `json:"completionProvider"`
 		} `json:"capabilities"`
 	}
 	if err := json.Unmarshal(result, &wire); err != nil {
@@ -51,5 +53,6 @@ func parseCapabilities(result json.RawMessage) (Capabilities, error) {
 		Hover:           bool(providers.Hover),
 		DocumentSymbol:  bool(providers.DocumentSymbol),
 		WorkspaceSymbol: bool(providers.WorkspaceSymbol),
+		Completion:      bool(providers.Completion),
 	}, nil
 }

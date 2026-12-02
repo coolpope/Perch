@@ -460,5 +460,50 @@
   "excludeFilesPlaceholder": "Exclude (e.g. *_test.go, docs/)",
   "invalidPathFilter": "Invalid path filter",
   "worktreesLabel": "Worktrees",
-  "currentWorktree": "Current"
+  "currentWorktree": "Current",
+  "settingMaterial": "Window material",
+  "settingMaterialDetail": "Native macOS translucency and floating glass controls",
+  "materialGlass": "Liquid Glass",
+  "materialSidebar": "Frosted",
+  "materialSolid": "Solid",
+  "markdownSplit": "Split",
+  "tableOfContents": "Table of Contents",
+  "noHeadings": "No headings in this document",
+  "copyLink": "Copy Link",
+  "openLink": "Open Link",
+  "swapPanes": "Swap Panes",
+  "activePane": "Active",
+  "switchPaneDocument": "Switch Document",
+  "lspStatusIdle": "LSP",
+  "lspStatusStarting": "Starting LSP…",
+  "lspClickToStart": "Start language server",
+  "lspClickSettings": "Language server settings",
+  "quickOpenHint": "Quick Open…",
+  "hideSidebar": "Hide Sidebar",
+  "unreadChangesCount": "{count} unread",
+  "@unreadChangesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wordWrapShort": "Wrap",
+  "dropPathFailed": "Could not open dropped item",
+  "menuFocusPaneLeft": "Focus Left Pane",
+  "menuFocusPaneRight": "Focus Right Pane",
+  "menuFocusPaneUp": "Focus Pane Above",
+  "menuFocusPaneDown": "Focus Pane Below",
+  "menuZoomPane": "Zoom Focused Pane",
+  "menuRestorePane": "Restore Panes",
+  "menuEqualizePanes": "Equalize Panes",
+  "menuClosePane": "Close Pane",
+  "openInSplitRight": "Open in Split Right",
+  "openInSplitDown": "Open in Split Down",
+  "moveToSplitRight": "Move to Split Right",
+  "moveToSplitDown": "Move to Split Down",
+  "paneZoomedBadge": "Zoomed",
+  "emptyPaneTitle": "Choose a file for this pane",
+  "emptyPaneHint": "Select from the sidebar, press Quick Open, or close this pane.",
+  "quickOpenSplitHint": "⌘↩ Split"
 }

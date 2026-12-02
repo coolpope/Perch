@@ -21,30 +21,49 @@ func (a *App) keycapView(c *ui.Context, label string) {
 	})
 }
 
-// welcomeView invites to open a folder: with the button, a recent project or
-// by dropping one on the window.
+const welcomeCardWidth float32 = 468
+
+// welcomeView floats a Liquid Glass hero card over the native macOS glass window
+// and invites opening a folder via button, recent list, or drag-and-drop.
 func (a *App) welcomeView(c *ui.Context) {
 	colors := a.look.palette
 	page := ui.Column(c).Fill()
+	if !a.usesVibrancy(c) {
+		page.Background(colors.sidebar)
+	}
 	dragging := page.FileDragOver()
 	if dropped := page.DroppedFiles(); len(dropped) > 0 {
 		a.openDroppedFolder(dropped[0])
 	}
 	page.Children(func() {
-		ui.Box(c).FillWidth().Height(headerHeight).Shrink(0).DragWindow()
-		ui.Column(c).Grow(1).FillWidth().Center().Gap(10).Padding(0, 0, headerHeight, 0).Children(func() {
-			ui.Icon(c, iconPerch).FontSize(44).TextColor(colors.accent)
-			ui.Text(c, "Perch").FontSize(26).FontWeight(600).LetterSpacing(-0.3)
-			ui.Text(c, locales.AppTagline()).TextColor(colors.muted)
-			ui.Box(c).Height(8)
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				if ui.PrimaryButton(c, locales.OpenFolder()).Clicked() {
-					a.chooseFolder()
-				}
-				a.keycapView(c, openFolderKeys.binding(a.settings).label())
+		ui.Row(c).FillWidth().Height(sidebarHeaderHeight).Shrink(0).Padding(0, 14).
+			AlignItems(ui.Center).DragWindow().Children(func() {
+			ui.Spacer(c)
+			if a.sidebarGlassIconButton(c, symSettings, locales.SettingsTitle()) {
+				a.showSettings()
+			}
+		})
+		ui.Column(c).Grow(1).FillWidth().Center().Padding(0, 24, headerHeight/2, 24).Children(func() {
+			card := ui.Column(c).Width(welcomeCardWidth).MaxWidthPercent(94).
+				Padding(28, 28, 22, 28).Gap(10).AlignItems(ui.Center)
+			a.glassOverlay(card, radiusDialog)
+			card.Children(func() {
+				badge := ui.Box(c).Size(48, 48).Center().Radius(14).Background(a.activeAccent(c).Alpha(0.14))
+				badge.Children(func() {
+					ui.Icon(c, iconPerch).FontSize(28).TextColor(a.activeAccent(c))
+				})
+				ui.Text(c, "Perch").FontSize(24).FontWeight(600).LetterSpacing(-0.3).Padding(4, 0, 0, 0)
+				ui.Text(c, locales.AppTagline()).TextColor(colors.muted).TextAlign(ui.Center)
+				ui.Box(c).Height(6)
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					if a.glassTintButton(c, locales.OpenFolder()).Clicked() {
+						a.chooseFolder()
+					}
+					a.keycapView(c, openFolderKeys.binding(a.settings).label())
+				})
+				a.recentProjectsView(c)
+				a.dropHintView(c, dragging)
 			})
-			a.recentProjectsView(c)
-			a.dropHintView(c, dragging)
 		})
 	})
 }
@@ -53,10 +72,10 @@ func (a *App) welcomeView(c *ui.Context) {
 // files are dragged over it.
 func (a *App) dropHintView(c *ui.Context, dragging bool) {
 	colors := a.look.palette
-	hint := ui.Box(c).Width(recentRowWidth).Padding(9).Margin(6, 0, 0, 0).Center().Radius(radiusControl).Border(1, colors.border)
+	hint := ui.Box(c).FillWidth().Padding(9).Margin(6, 0, 0, 0).Center().Radius(radiusControl).Border(1, colors.chromeBorder)
 	color := colors.muted
 	if dragging {
-		hint.Border(1, colors.accent).Background(colors.accent.Alpha(0.08))
+		hint.Border(1, colors.accent).Background(colors.accent.Alpha(0.1))
 		color = colors.accent
 	}
 	hint.Children(func() {

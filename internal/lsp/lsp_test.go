@@ -187,7 +187,7 @@ func TestDefinitionThroughARealServer(t *testing.T) {
 	if !running {
 		t.Fatal("gopls is not running after the definition request")
 	}
-	want := Capabilities{Definition: true, References: true, Hover: true, DocumentSymbol: true, WorkspaceSymbol: true}
+	want := Capabilities{Definition: true, References: true, Hover: true, DocumentSymbol: true, WorkspaceSymbol: true, Completion: true}
 	if client.capabilities != want {
 		t.Errorf("gopls capabilities = %+v, want %+v", client.capabilities, want)
 	}

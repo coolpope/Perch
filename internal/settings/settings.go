@@ -38,6 +38,16 @@ const (
 	ThemePerch   Theme = "perch"
 )
 
+// Material is the window backdrop and floating control material on macOS.
+type Material string
+
+// The window materials to choose from.
+const (
+	MaterialGlass   Material = "glass"
+	MaterialSidebar Material = "sidebar"
+	MaterialSolid   Material = "solid"
+)
+
 // MarkdownView is how Markdown files open.
 type MarkdownView string
 
@@ -63,6 +73,7 @@ var TabSizes = []int{0, 2, 4, 8}
 type Settings struct {
 	Appearance   Appearance   `json:"appearance"`
 	Theme        Theme        `json:"theme"`
+	Material     Material     `json:"material"`
 	FontSize     int          `json:"fontSize"`
 	TabSize      int          `json:"tabSize"`
 	WordWrap     bool         `json:"wordWrap"`
@@ -79,6 +90,7 @@ func Default() Settings {
 	return Settings{
 		Appearance:   AppearanceSystem,
 		Theme:        ThemeGrokBot,
+		Material:     MaterialGlass,
 		FontSize:     DefaultFontSize,
 		MarkdownView: MarkdownPreview,
 		DiffLayout:   DiffUnified,
@@ -93,6 +105,9 @@ func valid(s Settings) Settings {
 	}
 	if !slices.Contains([]Theme{ThemeGrokBot, ThemePaper, ThemePerch}, s.Theme) {
 		s.Theme = defaults.Theme
+	}
+	if !slices.Contains([]Material{MaterialGlass, MaterialSidebar, MaterialSolid}, s.Material) {
+		s.Material = defaults.Material
 	}
 	if s.FontSize < MinFontSize || s.FontSize > MaxFontSize {
 		s.FontSize = defaults.FontSize

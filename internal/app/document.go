@@ -6,6 +6,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
@@ -37,6 +38,7 @@ const externalPathParts int = 3
 const (
 	markdownPreview int = 0
 	markdownSource  int = 1
+	markdownSplit   int = 2
 )
 
 // document is an open file.
@@ -62,9 +64,11 @@ type document struct {
 	restoredScroll float64
 	scrollPending  bool
 
-	// markdownView is the Preview/Source choice that Markdown and SVG
-	// documents share.
-	markdownView int
+	// markdownView is the Preview/Source/Split choice for Markdown (and
+	// Preview/Source for SVG).
+	markdownView         int
+	markdownSplitPercent float32
+	tocOpen              bool
 	// previewScroll keeps the rendered Markdown where it was while the
 	// document shows its source.
 	previewScroll   ui.ScrollState
@@ -82,6 +86,12 @@ type document struct {
 	images     map[string]ui.ImageSource
 	// blame is who last changed each line, while the person asks for it.
 	blame *blameState
+	// LSP diagnostics counts and debounced buffer-sync state.
+	diagErrors      int
+	diagWarnings    int
+	diagSyncVersion uint64
+	diagSyncStarts  uint64
+	diagSyncDue     time.Time
 }
 
 func newDocument(root string, relPath string, file workspace.TextFile) *document {
@@ -96,6 +106,7 @@ func newDocument(root string, relPath string, file workspace.TextFile) *document
 		markdownOptions: &markdown.Options{LoadImage: markdown.FileImages(dir)},
 		htmlParsed:      map[string][]htmlblock.Block{},
 		images:          map[string]ui.ImageSource{},
+		diagSyncVersion: ^uint64(0),
 	}
 }
 
@@ -145,6 +156,12 @@ func (d *document) isMarkdown() bool {
 // showsPreview reports whether the document shows rendered Markdown.
 func (d *document) showsPreview() bool {
 	return d.isMarkdown() && d.markdownView == markdownPreview
+}
+
+// showsMarkdownSplit reports whether the document shows Markdown source and
+// live rendered preview side by side.
+func (d *document) showsMarkdownSplit() bool {
+	return d.isMarkdown() && d.markdownView == markdownSplit
 }
 
 // markdownText returns the text to render, without the front matter, which

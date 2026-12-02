@@ -201,6 +201,21 @@ func (a *App) acceptQuickOpen() {
 	}
 }
 
+func (a *App) openQuickOpenMatchInSplit(index int, axis splitAxis) {
+	if index < 0 || index >= len(a.quick.matches) {
+		return
+	}
+	target := search.ParseTarget(a.quick.query)
+	relPath := a.quick.matches[index].Path
+	a.hideQuickOpen()
+	a.openFileInSplit(relPath, axis)
+	if target.Line > 0 {
+		if d := a.activeDocument(); d != nil && d.path == relPath {
+			d.reveal(lineStart(target.Line), lineStart(target.Line))
+		}
+	}
+}
+
 func (a *App) openQuickOpenMatch(index int) {
 	target := search.ParseTarget(a.quick.query)
 	relPath := a.quick.matches[index].Path
@@ -238,20 +253,27 @@ func (a *App) quickOpenView(c *ui.Context) {
 func (a *App) quickOpenContent(c *ui.Context) {
 	colors := a.look.palette
 	finderMoveShortcuts(c, a.moveQuickOpenChoice)
+	openInSplit := !a.quick.lineOnly && c.Shortcut(ui.Cmd, ui.KeyEnter)
 	submitted := false
 	ui.Column(c).FillWidth().Children(func() {
-		ui.Row(c).FillWidth().Padding(13, 16).Children(func() {
+		ui.Row(c).FillWidth().Padding(13, 16).Gap(8).AlignItems(ui.Center).Children(func() {
 			input := ui.TextInputBase(c, &a.quick.query).Bind(&a.quick.input).Grow(1).FontSize(15).
 				Placeholder(a.quickOpenPlaceholder()).Label(locales.GoToFile())
 			if input.Changed() {
 				a.rankQuickOpen()
 			}
 			submitted = input.Submitted()
+			if !a.quick.lineOnly && len(a.quick.matches) > 0 {
+				ui.Text(c, locales.QuickOpenSplitHint()).FontSize(smallFontSize - 1).TextColor(colors.muted).Shrink(0)
+			}
 		})
 		ui.Box(c).FillWidth().Height(1).Background(colors.border)
 		a.quickOpenResults(c)
 	})
-	if submitted {
+	switch {
+	case openInSplit:
+		a.openQuickOpenMatchInSplit(a.quick.chosen, axisHorizontal)
+	case submitted:
 		a.acceptQuickOpen()
 	}
 }

@@ -16,6 +16,8 @@ func main() {
 		return
 	}
 	desktop := app.NewDesktop()
+	mygo.App.OnOpenFile(desktop.HandleOpenPath)
+	mygo.App.OnActivate(desktop.HandleActivate)
 	mygo.App.WhenReady(func() {
 		desktop.Start(os.Args[1:])
 	})

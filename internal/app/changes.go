@@ -968,15 +968,15 @@ func changesMessage(r *changesPanel) string {
 }
 
 func (a *App) changesFooterView(c *ui.Context) {
-	ui.Column(c).FillWidth().Shrink(0).Gap(6).Padding(8, 10).BorderWidth(1, 0, 0, 0).BorderColor(a.look.palette.border).Children(func() {
+	ui.Column(c).FillWidth().Shrink(0).Gap(6).Padding(8, 10).Children(func() {
 		a.reopenReviewView(c)
 		if unreadCount(a.review.listing.Changes) > 0 {
-			if ui.Button(c, locales.MarkAllReviewed()).FillWidth().Clicked() {
+			if a.sidebarGlassActionButton(c, locales.MarkAllReviewed()).FillWidth().Clicked() {
 				a.markAllReviewed()
 			}
 			return
 		}
-		if ui.PrimaryButton(c, locales.FinishReview()).FillWidth().Clicked() {
+		if a.glassTintButton(c, locales.FinishReview()).FillWidth().Clicked() {
 			a.finishReview()
 		}
 	})
@@ -984,7 +984,7 @@ func (a *App) changesFooterView(c *ui.Context) {
 
 // reopenReviewView offers to undo finishing the last review.
 func (a *App) reopenReviewView(c *ui.Context) {
-	if a.review.reopen != nil && ui.Button(c, locales.ReopenReview()).FillWidth().Clicked() {
+	if a.review.reopen != nil && a.sidebarGlassActionButton(c, locales.ReopenReview()).FillWidth().Clicked() {
 		a.reopenReview()
 	}
 }
@@ -1014,9 +1014,9 @@ func (a *App) fileChangeRowView(c *ui.Context, change review.Change, selected bo
 	row := ui.Row(c).FillWidth().Height(changeRowHeight).Gap(7).Padding(0, 8).Radius(radiusControl).AlignItems(ui.Center)
 	switch {
 	case selected:
-		row.Background(colors.hover)
+		row.Background(colors.glassSelected)
 	case row.Hovered():
-		row.Background(colors.hover.Alpha(0.5))
+		row.Background(colors.glassHover)
 	}
 	clicks := rowClicks{row: row.Clicked()}
 	row.Children(func() {
@@ -1062,15 +1062,15 @@ func kindLetter(kind review.Kind, colors palette) (string, ui.Color) {
 func (a *App) changeMarkView(c *ui.Context, change review.Change) bool {
 	colors := a.look.palette
 	label := locales.MarkPathReviewed(change.Path)
-	icon, color := iconCircle, colors.muted
+	icon, color := symCircle, colors.muted
 	if change.Reviewed {
 		label = locales.MarkPathUnread(change.Path)
-		icon, color = iconCheck, colors.accent
+		icon, color = symCheck, a.activeAccent(c)
 	}
 	button := ui.Box(c).Size(changeMarkSize, changeMarkSize).Center().Shrink(0).Label(label)
 	clicked := button.Clicked()
 	button.Children(func() {
-		ui.Icon(c, icon).FontSize(iconFontSize).TextColor(color)
+		chromeIconView(c, icon, iconFontSize, color)
 	})
 	return clicked
 }
@@ -1124,39 +1124,55 @@ func (a *App) changeNoteView(c *ui.Context, message string) {
 func (a *App) renderedChangeView(c *ui.Context) {
 	r := &a.review
 	r.marks = changedRanges(r.diff.Hunks())
-	ui.Scroll(c).Grow(1).FillWidth().Padding(28, 32).AlignItems(ui.Center).Children(func() {
-		r.preview.markdownOptions.Theme = a.look.markdown
-		a.markdownPreviewView(c, r.preview, func(body string) ui.Element { return markdown.View(c, body, r.preview.markdownOptions) })
+	ui.Box(c).Grow(1).FillWidth().Clip().Children(func() {
+		ui.Scroll(c).Fill().Padding(readingPadTop, readingPadSide).AlignItems(ui.Center).Children(func() {
+			r.preview.markdownOptions.Theme = a.look.markdown
+			a.markdownPreviewView(c, r.preview, func(body string) ui.Element { return markdown.View(c, body, r.preview.markdownOptions) })
+		})
+		a.scrollEdgeTop(c, a.look.palette.background, 20)
 	})
 }
 
 func (a *App) changeBarView(c *ui.Context, change review.Change) {
 	colors := a.look.palette
 	r := &a.review
-	ui.Row(c).FillWidth().Height(pathBarHeight+8).Shrink(0).Gap(5).Padding(0, 8, 0, 14).AlignItems(ui.Center).
+	ui.Row(c).FillWidth().Height(pathBarHeight+10).Shrink(0).Gap(6).Padding(0, 10, 0, 14).AlignItems(ui.Center).
 		BorderWidth(0, 0, 1, 0).BorderColor(colors.border).Children(func() {
 		a.pathCrumbsView(c, change.Path)
 		ui.Text(c, changeKindLabel(change)).FontSize(smallFontSize-1).TextColor(colors.muted).Padding(0, 0, 0, 6)
 		ui.Spacer(c)
+		if !r.unreadable && r.diff != nil {
+			a.glassCapsule(c, func() {
+				if a.navCapsuleButton(c, symArrowUp, previousChangeKeys.label(), true) {
+					a.moveToChange(-1)
+				}
+				if a.navCapsuleButton(c, symArrowDown, nextChangeKeys.label(), true) {
+					a.moveToChange(1)
+				}
+			})
+		}
 		if r.preview != nil {
-			ui.Segmented(c, &r.view, locales.ChangeRendered(), locales.ChangeDiff())
+			a.modePillSwitcher(c, &r.view, []modeOption{
+				{value: changeRendered, label: locales.ChangeRendered()},
+				{value: changeSource, label: locales.ChangeDiff()},
+			})
 		}
 		if !a.showsRenderedChange() && !r.unreadable {
 			a.diffLayoutButtonView(c)
 		}
-		if change.Kind != review.Deleted && ui.Button(c, locales.OpenFile()).Clicked() {
+		if change.Kind != review.Deleted && a.glassActionButton(c, locales.OpenFile()).Clicked() {
 			a.openSelectedChange()
 		}
 		if r.compare != compareReview {
 			return
 		}
 		if change.Reviewed {
-			if ui.Button(c, locales.MarkUnread()).Clicked() {
+			if a.glassActionButton(c, locales.MarkUnread()).Clicked() {
 				a.setReviewed(change.Path, false)
 			}
 			return
 		}
-		if ui.PrimaryButton(c, locales.MarkReviewed()).Clicked() {
+		if a.glassTintButton(c, locales.MarkReviewed()).Clicked() {
 			a.markSelectedReviewed()
 		}
 	})

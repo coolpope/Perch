@@ -10,23 +10,29 @@ import (
 
 // The corner radii of the interface, from its smallest parts to its panels.
 const (
-	radiusSmall   float32 = 6
-	radiusControl float32 = 9
-	radiusCard    float32 = 14
-	radiusDialog  float32 = 18
+	radiusSmall   float32 = 7
+	radiusControl float32 = 10
+	radiusCard    float32 = 15
+	radiusPill    float32 = 16
+	radiusDialog  float32 = 20
 )
 
 // palette is the color scheme of a theme in one appearance.
 type palette struct {
-	background ui.Color
-	sidebar    ui.Color
-	hover      ui.Color
-	border     ui.Color
-	text       ui.Color
-	muted      ui.Color
-	accent     ui.Color
-	warning    ui.Color
-	danger     ui.Color
+	background    ui.Color
+	elevated      ui.Color
+	sidebar       ui.Color
+	hover         ui.Color
+	glassHover    ui.Color
+	glassSelected ui.Color
+	border        ui.Color
+	chromeBorder  ui.Color
+	text          ui.Color
+	muted         ui.Color
+	accent        ui.Color
+	accentText    ui.Color
+	warning       ui.Color
+	danger        ui.Color
 
 	keyword  ui.Color
 	typeName ui.Color
@@ -65,10 +71,14 @@ type look struct {
 	// tree marks the chosen file with a quiet fill, which keeps the colors
 	// of its icon readable.
 	tree *ui.Theme
-	// shell draws the divider beside the sidebar in the sidebar's color, so
-	// that the main panel stands on its own.
+	// treeGlass draws the file tree directly over native macOS vibrancy with
+	// translucent hover and selection highlights.
+	treeGlass *ui.Theme
+	// shell draws the split divider subtly on both solid and glass backdrops.
 	shell *ui.Theme
-	code  *editor.Theme
+	// shellGlass draws a transparent split divider over native macOS glass.
+	shellGlass *ui.Theme
+	code       *editor.Theme
 	// markdown is how rendered Markdown reads: a document's typography
 	// rather than a chat's, in the theme's colors.
 	markdown *markdown.Theme
@@ -87,11 +97,11 @@ func newLook(base *ui.Theme, colors palette) *look {
 	if colors.fillText.A != 0 {
 		theme.AccentText = colors.fillText
 	}
-	theme.InactiveAccent = colors.fill
+	theme.InactiveAccent = colors.muted
 	theme.Selection = colors.selection
 	theme.Focus = colors.accent.Alpha(0.6)
 	theme.Background = colors.background
-	theme.Surface = colors.sidebar
+	theme.Surface = colors.elevated
 	theme.SurfaceHover = colors.hover
 	theme.SurfacePressed = colors.hover
 	theme.Border = colors.border
@@ -101,17 +111,38 @@ func newLook(base *ui.Theme, colors palette) *look {
 	theme.Danger = colors.danger
 	theme.Radius = radiusControl
 	theme.FontSize = 13
+
 	tree := theme
 	tree.Accent = colors.hover
 	tree.AccentHover = colors.hover
 	tree.AccentPressed = colors.hover
 	tree.AccentText = colors.text
 	tree.InactiveAccent = colors.hover
+
+	// Keep Background and Surface opaque on every ui.Theme so MyGo's tooltips,
+	// popovers, context menus, and controls always have a real surface color;
+	// themedBox clears only the wrapper element's own fill when vibrancy is on.
+	treeGlass := tree
+	treeGlass.SurfaceHover = colors.glassHover
+	treeGlass.SurfacePressed = colors.glassSelected
+	treeGlass.Accent = colors.glassSelected
+	treeGlass.AccentHover = colors.glassSelected
+	treeGlass.AccentPressed = colors.glassSelected
+	treeGlass.InactiveAccent = colors.glassHover
+
 	shell := theme
 	shell.Border = colors.sidebar
+	shellGlass := theme
+	shellGlass.Border = ui.Transparent
+
 	code := newCodeTheme(&theme, colors)
 	reading := newMarkdownTheme(colors, code)
-	made := &look{palette: colors, theme: &theme, tree: &tree, shell: &shell, code: code, markdown: reading, hover: newHoverMarkdownTheme(reading)}
+	made := &look{
+		palette: colors, theme: &theme,
+		tree: &tree, treeGlass: &treeGlass,
+		shell: &shell, shellGlass: &shellGlass,
+		code: code, markdown: reading, hover: newHoverMarkdownTheme(reading),
+	}
 	if colors.grain > 0 {
 		made.grain = ui.NewBitmap(grainImage(colors.grain, base.Dark))
 	}
@@ -121,7 +152,11 @@ func newLook(base *ui.Theme, colors palette) *look {
 func newCodeTheme(theme *ui.Theme, colors palette) *editor.Theme {
 	code := editor.DefaultTheme(theme)
 	code.Text = colors.code
-	code.ActiveLine = colors.hover.Alpha(0.45)
+	if theme.Dark {
+		code.ActiveLine = colors.accent.Alpha(0.075)
+	} else {
+		code.ActiveLine = colors.accent.Alpha(0.048)
+	}
 	code.LineNumber = colors.gutter
 	code.ActiveLineNumber = colors.gutterNow
 	code.Selection = colors.selection
@@ -192,14 +227,14 @@ func newMarkdownTheme(colors palette, code *editor.Theme) *markdown.Theme {
 		QuoteText:           colors.muted,
 		QuoteBarWidth:       readingQuoteBar,
 		Rule:                colors.border,
-		CodeBlockBackground: colors.sidebar,
+		CodeBlockBackground: colors.elevated,
 		CodeBlockBorder:     colors.border,
 		CodeBlockRadius:     radiusControl,
 		CodeBlockPadding:    readingCodePadding,
 		CodeColors:          code,
 		TableBorder:         colors.border,
-		TableHeader:         colors.sidebar,
-		TableStripe:         colors.sidebar.Alpha(0.5),
+		TableHeader:         colors.elevated,
+		TableStripe:         colors.elevated.Alpha(0.55),
 		TableCellPadding:    [2]float32{0.85, 0.5},
 		Checkbox:            colors.accent,
 	}
@@ -290,4 +325,14 @@ var (
 	iconChevronRight = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="m9 18 6-6-6-6"/></svg>`))
 	iconChevronDown  = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="m6 9 6 6 6-6"/></svg>`))
 	iconWorktrees    = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>`))
+	iconSwap         = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>`))
+	iconOutline      = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>`))
+	iconWarning      = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`))
+	iconLSP          = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>`))
+	iconArrowUp      = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="m18 15-6-6-6 6"/></svg>`))
+	iconArrowDown    = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="m6 9 6 6 6-6"/></svg>`))
+	iconWrap         = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/></svg>`))
+	iconZoomIn       = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>`))
+	iconZoomOut      = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>`))
+	iconEqualize     = ui.MustParseSVG([]byte(`<svg ` + iconAttributes + `><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`))
 )
