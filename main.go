@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/egoist/mygo"
+	updatenative "github.com/egoist/mygo/plugins/updater/native"
 
 	"github.com/marukolibro/Perch/internal/app"
 )
@@ -15,6 +16,8 @@ func main() {
 	if !mygo.App.RequestSingleInstanceLock() {
 		return
 	}
+	mygo.Use(updatenative.Plugin)
+	app.EnableUpdater()
 	desktop := app.NewDesktop()
 	mygo.App.OnOpenFile(desktop.HandleOpenPath)
 	mygo.App.OnActivate(desktop.HandleActivate)

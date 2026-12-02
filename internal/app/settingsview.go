@@ -39,6 +39,7 @@ const (
 	settingsReading
 	settingsLanguages
 	settingsShortcuts
+	settingsUpdates
 )
 
 // settingsNavItem is a page in the list beside the settings.
@@ -63,6 +64,7 @@ func settingsNavItems() []settingsNavItem {
 		{settingsReading, symBook, locales.SectionReading()},
 		{settingsLanguages, symBraces, locales.SettingLanguageServers()},
 		{settingsShortcuts, symKeyboard, locales.SectionShortcuts()},
+		{settingsUpdates, symRefresh, locales.SectionUpdates()},
 	}
 }
 
@@ -237,6 +239,10 @@ func (a *App) settingsNavRow(c *ui.Context, item settingsNavItem) {
 		}
 		chromeIconView(c, item.icon, 14, tint)
 		ui.Text(c, item.label).FontWeight(weight).TextColor(tint).MaxLines(1)
+		if item.page == settingsUpdates && a.updaterAvailableVersion() != "" {
+			ui.Spacer(c)
+			ui.Box(c).Size(6, 6).Radius(3).Background(a.activeAccent(c)).Shrink(0)
+		}
 	})
 }
 
@@ -284,6 +290,8 @@ func (a *App) settingsPageContent(c *ui.Context) {
 		a.shortcutSettingsView(c)
 	case settingsLanguages:
 		a.languagesContent(c)
+	case settingsUpdates:
+		a.updatesSettingsView(c)
 	default:
 		a.themeGroup(c)
 		a.settingsGroup(c, "",

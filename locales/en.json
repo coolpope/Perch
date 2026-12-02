@@ -505,5 +505,17 @@
   "paneZoomedBadge": "Zoomed",
   "emptyPaneTitle": "Choose a file for this pane",
   "emptyPaneHint": "Select from the sidebar, press Quick Open, or close this pane.",
-  "quickOpenSplitHint": "⌘↩ Split"
+  "quickOpenSplitHint": "⌘↩ Split",
+  "sectionUpdates": "Updates",
+  "checkForUpdates": "Check for Updates…",
+  "currentVersion": "Perch {version}",
+  "currentVersionDev": "Perch (Development)",
+  "updateAvailableDetail": "Version {version} is available",
+  "updateLastChecked": "Last checked {time}",
+  "updateSignedDetail": "Signed updates via GitHub Releases",
+  "updateDevDetail": "Development build — install a release build for automatic updates",
+  "settingAutoCheckUpdates": "Check for updates automatically",
+  "settingAutoCheckDetail": "Quietly check GitHub Releases once a day",
+  "settingAutoDownloadUpdates": "Download updates automatically",
+  "settingAutoDownloadDetail": "Install updates in the background for the next launch"
 }

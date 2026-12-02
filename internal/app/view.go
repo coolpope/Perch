@@ -187,7 +187,7 @@ func (a *App) sidebarFooterView(c *ui.Context) {
 	ui.Row(c).FillWidth().Height(sidebarFooterHeight).Shrink(0).Gap(6).
 		Padding(4, 10, panelMargin, 12).AlignItems(ui.Center).Children(func() {
 		a.quickOpenTriggerView(c)
-		if a.sidebarGlassIconButton(c, symSettings, locales.SettingsTitle()) {
+		if a.sidebarGlassIconButtonDecorated(c, symSettings, locales.SettingsTitle(), func() { a.updateAvailableDot(c) }) {
 			a.showSettings()
 		}
 	})

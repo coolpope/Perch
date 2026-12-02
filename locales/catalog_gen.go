@@ -3647,3 +3647,125 @@ func QuickOpenSplitHint() string { return In(i18n.Locale()).QuickOpenSplitHint()
 func (msgs Messages) QuickOpenSplitHint() string {
 	return Catalog.Format(msgs.locale, "quickOpenSplitHint", nil)
 }
+
+// SectionUpdates says "Updates"
+// in the language the app shows.
+func SectionUpdates() string { return In(i18n.Locale()).SectionUpdates() }
+
+// SectionUpdates says "Updates"
+// in the language of msgs.
+func (msgs Messages) SectionUpdates() string {
+	return Catalog.Format(msgs.locale, "sectionUpdates", nil)
+}
+
+// CheckForUpdates says "Check for Updates…"
+// in the language the app shows.
+func CheckForUpdates() string { return In(i18n.Locale()).CheckForUpdates() }
+
+// CheckForUpdates says "Check for Updates…"
+// in the language of msgs.
+func (msgs Messages) CheckForUpdates() string {
+	return Catalog.Format(msgs.locale, "checkForUpdates", nil)
+}
+
+// CurrentVersion says "Perch {version}"
+// in the language the app shows.
+func CurrentVersion(version string) string { return In(i18n.Locale()).CurrentVersion(version) }
+
+// CurrentVersion says "Perch {version}"
+// in the language of msgs.
+func (msgs Messages) CurrentVersion(version string) string {
+	return Catalog.Format(msgs.locale, "currentVersion", map[string]any{"version": version})
+}
+
+// CurrentVersionDev says "Perch (Development)"
+// in the language the app shows.
+func CurrentVersionDev() string { return In(i18n.Locale()).CurrentVersionDev() }
+
+// CurrentVersionDev says "Perch (Development)"
+// in the language of msgs.
+func (msgs Messages) CurrentVersionDev() string {
+	return Catalog.Format(msgs.locale, "currentVersionDev", nil)
+}
+
+// UpdateAvailableDetail says "Version {version} is available"
+// in the language the app shows.
+func UpdateAvailableDetail(version string) string {
+	return In(i18n.Locale()).UpdateAvailableDetail(version)
+}
+
+// UpdateAvailableDetail says "Version {version} is available"
+// in the language of msgs.
+func (msgs Messages) UpdateAvailableDetail(version string) string {
+	return Catalog.Format(msgs.locale, "updateAvailableDetail", map[string]any{"version": version})
+}
+
+// UpdateLastChecked says "Last checked {time}"
+// in the language the app shows.
+func UpdateLastChecked(time_ string) string { return In(i18n.Locale()).UpdateLastChecked(time_) }
+
+// UpdateLastChecked says "Last checked {time}"
+// in the language of msgs.
+func (msgs Messages) UpdateLastChecked(time_ string) string {
+	return Catalog.Format(msgs.locale, "updateLastChecked", map[string]any{"time": time_})
+}
+
+// UpdateSignedDetail says "Signed updates via GitHub Releases"
+// in the language the app shows.
+func UpdateSignedDetail() string { return In(i18n.Locale()).UpdateSignedDetail() }
+
+// UpdateSignedDetail says "Signed updates via GitHub Releases"
+// in the language of msgs.
+func (msgs Messages) UpdateSignedDetail() string {
+	return Catalog.Format(msgs.locale, "updateSignedDetail", nil)
+}
+
+// UpdateDevDetail says "Development build — install a release build for automatic updates"
+// in the language the app shows.
+func UpdateDevDetail() string { return In(i18n.Locale()).UpdateDevDetail() }
+
+// UpdateDevDetail says "Development build — install a release build for automatic updates"
+// in the language of msgs.
+func (msgs Messages) UpdateDevDetail() string {
+	return Catalog.Format(msgs.locale, "updateDevDetail", nil)
+}
+
+// SettingAutoCheckUpdates says "Check for updates automatically"
+// in the language the app shows.
+func SettingAutoCheckUpdates() string { return In(i18n.Locale()).SettingAutoCheckUpdates() }
+
+// SettingAutoCheckUpdates says "Check for updates automatically"
+// in the language of msgs.
+func (msgs Messages) SettingAutoCheckUpdates() string {
+	return Catalog.Format(msgs.locale, "settingAutoCheckUpdates", nil)
+}
+
+// SettingAutoCheckDetail says "Quietly check GitHub Releases once a day"
+// in the language the app shows.
+func SettingAutoCheckDetail() string { return In(i18n.Locale()).SettingAutoCheckDetail() }
+
+// SettingAutoCheckDetail says "Quietly check GitHub Releases once a day"
+// in the language of msgs.
+func (msgs Messages) SettingAutoCheckDetail() string {
+	return Catalog.Format(msgs.locale, "settingAutoCheckDetail", nil)
+}
+
+// SettingAutoDownloadUpdates says "Download updates automatically"
+// in the language the app shows.
+func SettingAutoDownloadUpdates() string { return In(i18n.Locale()).SettingAutoDownloadUpdates() }
+
+// SettingAutoDownloadUpdates says "Download updates automatically"
+// in the language of msgs.
+func (msgs Messages) SettingAutoDownloadUpdates() string {
+	return Catalog.Format(msgs.locale, "settingAutoDownloadUpdates", nil)
+}
+
+// SettingAutoDownloadDetail says "Install updates in the background for the next launch"
+// in the language the app shows.
+func SettingAutoDownloadDetail() string { return In(i18n.Locale()).SettingAutoDownloadDetail() }
+
+// SettingAutoDownloadDetail says "Install updates in the background for the next launch"
+// in the language of msgs.
+func (msgs Messages) SettingAutoDownloadDetail() string {
+	return Catalog.Format(msgs.locale, "settingAutoDownloadDetail", nil)
+}

@@ -358,5 +358,17 @@
   "paneZoomedBadge": "已放大",
   "emptyPaneTitle": "为此分栏选择文件",
   "emptyPaneHint": "从左侧文件树点选，按快速打开搜索，或直接关闭此分栏。",
-  "quickOpenSplitHint": "⌘↩ 分栏打开"
+  "quickOpenSplitHint": "⌘↩ 分栏打开",
+  "sectionUpdates": "更新",
+  "checkForUpdates": "检查更新…",
+  "currentVersion": "当前版本 {version}",
+  "currentVersionDev": "Perch（开发版本）",
+  "updateAvailableDetail": "发现新版本 {version}",
+  "updateLastChecked": "上次检查：{time}",
+  "updateSignedDetail": "通过 GitHub Releases 自动签名校验更新",
+  "updateDevDetail": "当前为开发构建，安装正式发布包后可使用自动更新",
+  "settingAutoCheckUpdates": "自动检查更新",
+  "settingAutoCheckDetail": "启动后与每日在后台静默检查 GitHub 新版本",
+  "settingAutoDownloadUpdates": "后台自动下载更新",
+  "settingAutoDownloadDetail": "发现新版本时自动下载，下次启动生效"
 }

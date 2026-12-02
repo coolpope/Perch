@@ -3,6 +3,10 @@
   "identifier": "dev.perch.app",
   "version": "0.2.0",
   "out": "build",
+  "updates": {
+    "publicKey": "CovbAeDKViQxEiZyiTnLp6/IsGEtaLwKkDcqSmNBV6w=",
+    "github": "marukolibro/Perch"
+  },
   "i18n": {
     "dir": "locales",
     "source": "en"

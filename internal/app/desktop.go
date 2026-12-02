@@ -42,11 +42,16 @@ type Desktop struct {
 	sessionDir   string
 	started      bool
 	pendingPaths []string
+	updater      *updaterBridge
+	offUpdater   func()
 }
 
 // NewDesktop returns a desktop with no windows.
 func NewDesktop() *Desktop {
-	return &Desktop{settings: settings.Default()}
+	return &Desktop{
+		settings: settings.Default(),
+		updater:  desktopUpdater,
+	}
 }
 
 // HandleOpenPath opens a folder or file delivered by macOS (for example,
@@ -91,6 +96,9 @@ func (d *Desktop) Start(args []string) {
 	mygo.App.SetMenu(d.menu())
 	mygo.App.OnSecondInstance(d.openLaunch)
 	mygo.App.OnLocaleChanged(func(string) { mygo.App.SetMenu(d.menu()) })
+	if d.updater != nil && d.updater.onChange != nil {
+		d.offUpdater = d.updater.onChange(d.refreshWindows)
+	}
 	targets := d.collectStartupPaths(args)
 	if len(targets) == 0 {
 		d.openWindow("")
@@ -265,6 +273,7 @@ func (d *Desktop) openWindow(root string) {
 	a.session.dir = d.sessionDir
 	a.chosenLanguage = mygo.App.ChosenLocale
 	a.setLanguage = mygo.App.SetLocale
+	a.updater = d.updater
 	a.show(root, d.placementFor(root))
 	a.window.OnClosed(func() { d.windowClosed(a) })
 	d.windows = append(d.windows, a)
@@ -382,26 +391,40 @@ func (d *Desktop) appOf(window *mygo.Window) *App {
 	return d.currentApp(nil)
 }
 
+func (d *Desktop) refreshWindows() {
+	for _, a := range d.windows {
+		if a.window != nil {
+			a.window.Update(func() {})
+		}
+	}
+}
+
 func (d *Desktop) menu() *mygo.Menu {
 	windowMenu := &mygo.MenuItem{Role: mygo.RoleWindowMenu}
 	if runtime.GOOS != "darwin" {
 		// The framework also binds Close Window to Ctrl+W in this menu.
 		windowMenu.Submenu = []*mygo.MenuItem{{Role: mygo.RoleMinimize}, d.menuItem(closeWindowKeys, func(a *App) { a.window.Close() })}
 	}
+	appItems := []*mygo.MenuItem{{Role: mygo.RoleAbout}}
+	if d.updater != nil && d.updater.menuItem != nil {
+		if item := d.updater.menuItem(); item != nil {
+			appItems = append(appItems, item)
+		}
+	}
+	appItems = append(appItems,
+		mygo.Separator(),
+		d.menuItem(settingsKeys, (*App).showSettings),
+		mygo.Separator(),
+		&mygo.MenuItem{Role: mygo.RoleServices},
+		mygo.Separator(),
+		&mygo.MenuItem{Role: mygo.RoleHide},
+		&mygo.MenuItem{Role: mygo.RoleHideOthers},
+		&mygo.MenuItem{Role: mygo.RoleUnhide},
+		mygo.Separator(),
+		&mygo.MenuItem{Role: mygo.RoleQuit},
+	)
 	return mygo.NewMenu([]*mygo.MenuItem{
-		{Label: "Perch", Submenu: []*mygo.MenuItem{
-			{Role: mygo.RoleAbout},
-			mygo.Separator(),
-			d.menuItem(settingsKeys, (*App).showSettings),
-			mygo.Separator(),
-			{Role: mygo.RoleServices},
-			mygo.Separator(),
-			{Role: mygo.RoleHide},
-			{Role: mygo.RoleHideOthers},
-			{Role: mygo.RoleUnhide},
-			mygo.Separator(),
-			{Role: mygo.RoleQuit},
-		}},
+		{Label: "Perch", Submenu: appItems},
 		{Label: locales.MenuFile(), Submenu: []*mygo.MenuItem{
 			{Label: newWindowKeys.label(), Accelerator: newWindowKeys.binding(d.settings).accelerator(), Click: func(*mygo.MenuItem, *mygo.Window) { d.newWindow() }},
 			d.menuItem(openFolderKeys, (*App).chooseFolder),
