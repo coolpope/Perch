@@ -370,5 +370,12 @@
   "settingAutoCheckUpdates": "自动检查更新",
   "settingAutoCheckDetail": "启动后与每日在后台静默检查 GitHub 新版本",
   "settingAutoDownloadUpdates": "后台自动下载更新",
-  "settingAutoDownloadDetail": "发现新版本时自动下载，下次启动生效"
+  "settingAutoDownloadDetail": "发现新版本时自动下载，下次启动生效",
+  "menuInstallCLI": "安装 'perch' 命令到 PATH",
+  "menuUninstallCLI": "从 PATH 卸载 'perch' 命令",
+  "cliInstalled": "已安装 'perch' 命令",
+  "cliInstalledAddPath": "已写入 {path}。请将 {dir} 加入 PATH 后在终端使用 perch。",
+  "cliUninstalled": "已卸载 'perch' 命令",
+  "cliInstallFailed": "无法安装 'perch' 命令",
+  "cliUninstallFailed": "无法卸载 'perch' 命令"
 }

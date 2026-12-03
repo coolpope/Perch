@@ -260,6 +260,9 @@ func (a *App) openPlaceDocument(path string, external bool) *document {
 func (a *App) openExternalFile(file string) {
 	a.closeOutline()
 	a.leaveGitView()
+	if a.session.restoring {
+		a.session.preserveActive = true
+	}
 	index := slices.IndexFunc(a.documents, func(d *document) bool { return d.path == file })
 	if index != noDocument {
 		a.attachDocToFocusedPane(a.documents[index])

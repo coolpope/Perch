@@ -56,10 +56,10 @@ func TestDesktopHandleOpenPathQueuesAndResolvesFoldersAndFiles(t *testing.T) {
 		t.Fatalf("pendingPaths = %v, want [%s]", d.pendingPaths, dirA)
 	}
 
-	// Collect startup paths merges CLI args (os.Args[1:]) + pendingPaths without duplicates.
-	collected := d.collectStartupPaths([]string{dirB})
+	// Collect startup targets merges CLI args (os.Args[1:]) + pendingPaths without duplicates.
+	collected := d.collectStartupTargets([]string{dirB}, "")
 	if len(collected) != 2 || len(d.pendingPaths) != 0 {
-		t.Fatalf("collected = %v, remaining = %v", collected, d.pendingPaths)
+		t.Fatalf("collected = %+v, remaining = %v", collected, d.pendingPaths)
 	}
 
 	// Verify openPath logic against an open App without requiring a live native window.
