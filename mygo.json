@@ -1,7 +1,7 @@
 {
   "name": "Perch",
   "identifier": "dev.perch.app",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "out": "build",
   "updates": {
     "publicKey": "CovbAeDKViQxEiZyiTnLp6/IsGEtaLwKkDcqSmNBV6w=",

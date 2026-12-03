@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Added `perch` CLI support for opening folders, files, and exact `file:line[:col]` locations (`perch .`, `perch path/to/file:120:5`, multiple arguments, `-g`/`--goto`, `--`, `--cwd`, `-h`/`--help`, `-v`/`--version`), with UTF-8 column conversion, symlink-aware deepest-window matching, automatic Git repository root discovery (including worktrees and submodules), and async session-restore protection.
+- Added **Perch → Install 'perch' Command in PATH** / **Uninstall 'perch' Command from PATH** menu actions on macOS, Linux, and Windows, installing a non-blocking launcher script without overwriting third-party binaries.
+- Unified macOS Dock/Finder drag-and-drop routing with the same smart project-root discovery, symlink matching, and empty-window reuse while preserving literal filenames containing colons.
+
 ## 0.2.1
 
 - Added native zero-webview in-app auto-updater powered by MyGo (`plugins/updater/native`) with Ed25519 signature verification and binary delta updates via GitHub Releases.
