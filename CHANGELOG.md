@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3
+
+- Replaced the legacy external update dialog with a native inline software update experience inside **Settings → Updates** (live status card, Markdown release notes, download progress bar, one-click restart to update, automatic check/download preferences, and a built-in `perch` CLI PATH toggle).
+- Redesigned the Settings center into 5 balanced pages (**Appearance**, **Editor & Reading** with a live Go typography preview, **Language Servers**, **Shortcuts**, and **Updates**) with clean three-layer tonal depth, unified pill controls, and aligned icon-first navigation.
+- Introduced Perch's new obsidian Liquid Glass `P` flagship app icon (`resources/icon.png`), embedded Retina UI icon, matching geometric monochrome brand mark, and a new default **Perch** theme (Obsidian & Sapphire in Dark, Optical Crystal & Sapphire in Light) alongside **Paper** and **Warm**.
+- Updated `README.md`, `README.zh-CN.md`, and all light/dark repository screenshots to showcase the latest interface and shortcuts.
+
 ## 0.2.2
 
 - Added `perch` CLI support for opening folders, files, and exact `file:line[:col]` locations (`perch .`, `perch path/to/file:120:5`, multiple arguments, `-g`/`--goto`, `--`, `--cwd`, `-h`/`--help`, `-v`/`--version`), with UTF-8 column conversion, symlink-aware deepest-window matching, automatic Git repository root discovery (including worktrees and submodules), and async session-restore protection.
