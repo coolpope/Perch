@@ -25,10 +25,10 @@ func TestVibrancyAndMaterialMapping(t *testing.T) {
 	if vibrancyFor(settings.MaterialSolid) != mygo.VibrancyNone {
 		t.Fatalf("MaterialSolid -> %v", vibrancyFor(settings.MaterialSolid))
 	}
-	if vibrancyTintFor(settings.ThemeGrokBot, settings.MaterialSolid) != "" {
+	if vibrancyTintFor(settings.ThemePerch, settings.MaterialSolid) != "" {
 		t.Error("solid material should not emit glass tint")
 	}
-	if vibrancyTintFor(settings.ThemePerch, settings.MaterialGlass) == "" {
+	if vibrancyTintFor(settings.ThemeWarm, settings.MaterialGlass) == "" {
 		t.Error("glass material should emit adaptive vibrancy tint")
 	}
 

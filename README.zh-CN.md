@@ -15,13 +15,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/screenshots/perch-dark.png">
-    <img src=".github/screenshots/perch-light.png" width="880" alt="Perch 正在阅读一个 Go 文件，鼠标所指的符号由语言服务给出说明">
+    <img src=".github/screenshots/perch-light.png" width="880" alt="Perch 在液态玻璃界面中以双栏浮岛分屏阅读 Go 代码">
   </picture>
 </p>
 
 当大部分代码由 agent 来写，你仍然需要一个地方看清改了什么、仔细读一读、顺手改一行。IDE 对这件事来说太重了。Perch 是一个原生的代码查看器，带轻量编辑，只做这一件事。
 
-- **轻。** 打开一个文件时，空闲内存约 50 MB。界面通过 Metal 原生绘制，没有 WebView；语言服务只在需要时才启动。
+- **轻。** 打开一个文件时，空闲内存约 50 MB。界面通过 Metal 与 macOS 液态玻璃原生绘制，没有 WebView；语言服务只在需要时才启动。
 - **为阅读 agent 的改动而做。** Perch 记得你读到了哪里，agent 提交之后进度也不会丢。
 - **和 agent 一起用也安全。** 它不会动你的 Git 暂存区、`HEAD` 和分支；agent 刚改写了你正在编辑的文件时，它会先问你保留哪个版本。
 
@@ -29,13 +29,15 @@ Perch 使用 Go 和 [MyGo](https://github.com/egoist/mygo) 构建。
 
 ## 安装
 
-从 [Releases](https://github.com/marukolibro/Perch/releases) 下载 Perch。
+从 [Releases](https://github.com/marukolibro/Perch/releases) 下载 Perch。安装正式版后，可通过 **Perch → 检查更新…** 或 **设置 → 更新** 直接在应用内完成带 Ed25519 签名校验与增量补丁的自动更新。
 
 **macOS 12 及以上**，Apple 芯片和 Intel 都可以：打开 `.dmg`，把 Perch 拖进“应用程序”。Perch 使用临时签名，没有经过 Apple 公证，所以第一次打开时 macOS 会拦截。先打开一次，然后到 **系统设置 → 隐私与安全性** 里点 **仍要打开**。也可以在终端里清除隔离标记：
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Perch.app
 ```
+
+你也可以直接把目录或文件拖到程序坞或 Perch 图标上打开。
 
 **Windows**，x64 或 ARM64：解压 `perch-<版本>-windows-<架构>.zip`，运行 `Perch.exe`。它没有签名，SmartScreen 可能会先提示，点 **更多信息 → 仍要运行**。
 
@@ -49,7 +51,7 @@ Perch 在 macOS 上开发和测试。Windows 和 Linux 版本能编译、测试�
 
 ### 命令行（`perch`）
 
-在菜单栏选择 **Perch → 安装 'perch' 命令到 PATH**（之后也可在同一菜单卸载），即可在终端里打开目录、文件或直接跳到指定行：
+在菜单栏选择 **Perch → 安装 'perch' 命令到 PATH**（或在 **设置 → 更新** 中一键安装/卸载），即可在终端里打开目录、文件或直接跳到指定行：
 
 ```sh
 perch .                              # 打开当前目录
@@ -66,7 +68,7 @@ perch a.go:10 b.go:20                # 一次打开多个目标
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/screenshots/review-dark.png">
-    <img src=".github/screenshots/review-light.png" width="880" alt="Git 页列出一个改动的文件并显示它的差异">
+    <img src=".github/screenshots/review-light.png" width="880" alt="Git 页以目录树展示改动文件并显示差异对比">
   </picture>
 </p>
 
@@ -80,11 +82,11 @@ perch a.go:10 b.go:20                # 一次打开多个目标
 
 ## 阅读和定位
 
-- 语法高亮、渲染 Markdown（包括 README 里的 HTML），以及 PNG、JPEG、GIF、WebP 和 SVG 预览。
-- 快速打开（`⌘P`，也支持 `文件:行号`）、直达行号（`⌃G`）、带路径包含/排除过滤和最近查询的项目搜索、查找替换。
-- 通过语言服务：跳转定义、查找引用、当前文件或整个项目的符号、鼠标所指名字的类型和文档，以及路径栏里的符号路径。
-- 每个项目重新打开时恢复标签页、光标、滚动位置和布局，并在各自的窗口中打开。
-- 支持英文和简体中文，浅色和深色外观。
+- **终端级递归分屏。** 支持任意向右（`⌘D`）或向下（`⇧⌘D`）分出独立浮岛窗格，每栏自带标签栏、共享同一份文件缓冲区（零重复内存），支持方向键切栏（`⌥⌘←/→/↑/↓`）、放大还原（`⇧⌘↩`）、均分比例（`⇧⌘=`），以及从标签或文件树拖拽到边缘直接分栏。
+- **语法高亮、Markdown 与图片。** 语法高亮、Markdown 三模式（预览 / 双栏分屏 / 源码）及目录（TOC）跳转与 HTML 渲染，以及 PNG、JPEG、GIF、WebP 和 SVG 预览。
+- **快速导航。** 快速打开（`⌘P`，支持 `文件:行号` 及 `⌘↩` 在分栏打开）、直达行号（`⌃G`）、带路径包含/排除过滤和最近查询的项目搜索、光标整词高亮、查找替换。
+- **语言服务（LSP）。** 实时诊断、代码补全（`⌃Space`）、跳转定义、查找引用、文件与项目符号、悬停文档，以及路径栏符号面包屑——全部按需懒加载。
+- **原生质感与主题。** 三套精选主题（**Perch** 黑曜石与蓝宝石默认主题、**Paper**、**Warm**），实时切换窗口材质（液态玻璃 / 经典磨砂 / 纯实底），支持英文和简体中文，并自动恢复每个项目的标签、光标与布局。
 
 ## 轻量编辑
 
@@ -102,7 +104,7 @@ Perch 有意保持小巧：没有插件系统、终端、AI 聊天、调试器�
 
 | 操作 | 快捷键 |
 | --- | --- |
-| 打开文件，或跳到 `文件:行号` | `⌘P` |
+| 打开文件，或跳到 `文件:行号`（`⌘↩` 分栏打开） | `⌘P` |
 | 跳转到行 | `⌃G` |
 | 在文件中查找 | `⌘F` |
 | 查找替换 | `⌥⌘F` |
@@ -111,7 +113,13 @@ Perch 有意保持小巧：没有插件系统、终端、AI 聊天、调试器�
 | 跳到项目中的符号 | `⌘T` |
 | 跳转定义 | `F12` 或按住 `⌘` 点击 |
 | 查找引用 | `⇧F12` |
+| 触发代码补全 | `⌃Space` |
 | 后退 / 前进 | `⌃-` / `⌃⇧-` |
+| 向右分栏 / 向下分栏 | `⌘D` / `⇧⌘D` |
+| 聚焦左 / 右 / 上 / 下分栏 | `⌥⌘←` / `⌥⌘→` / `⌥⌘↑` / `⌥⌘↓` |
+| 放大 / 还原当前分栏 | `⇧⌘↩` |
+| 均分分栏比例 | `⇧⌘=` |
+| 关闭当前分栏 | `⌥⌘W` |
 | 下一个 / 上一个标签页 | `⌃Tab` 或 `⇧⌘]` / `⌃⇧Tab` 或 `⇧⌘[` |
 | 第 1 到 8 个标签页 / 最后一个 | `⌘1` 到 `⌘8` / `⌘9` |
 | 切换侧栏 / 在文件树中定位 | `⌘B` / `⇧⌘E` |

@@ -42,8 +42,7 @@ type Desktop struct {
 	sessionDir   string
 	started      bool
 	pendingPaths []string
-	updater      *updaterBridge
-	offUpdater   func()
+	updater      *updaterController
 	cliBusy      bool
 	// newAppWindow creates and shows a window for root; tests replace it.
 	newAppWindow func(root string) *App
@@ -55,7 +54,7 @@ type Desktop struct {
 func NewDesktop() *Desktop {
 	d := &Desktop{
 		settings: settings.Default(),
-		updater:  desktopUpdater,
+		updater:  newUpdaterController(liveUpdaterBackend()),
 	}
 	d.newAppWindow = d.openNativeWindow
 	d.focusWindow = bringWindowToFront
@@ -104,8 +103,8 @@ func (d *Desktop) Start(args []string) {
 	mygo.App.SetMenu(d.menu())
 	mygo.App.OnSecondInstance(d.openLaunch)
 	mygo.App.OnLocaleChanged(func(string) { mygo.App.SetMenu(d.menu()) })
-	if d.updater != nil && d.updater.onChange != nil {
-		d.offUpdater = d.updater.onChange(d.refreshWindows)
+	if d.updater != nil {
+		d.updater.startBackground()
 	}
 	workingDir, _ := os.Getwd()
 	d.openTargets(d.collectStartupTargets(args, workingDir))
@@ -141,6 +140,11 @@ func (d *Desktop) loadSettings() error {
 	d.recentFile = filepath.Join(dir, recentFileName)
 	d.recent = loadRecent(d.recentFile)
 	d.sessionDir = filepath.Join(dir, sessionsDirName)
+	if d.updater != nil {
+		d.updater.configure(filepath.Join(dir, updaterFileName), func() {
+			mygo.App.WhenReady(d.refreshWindows)
+		})
+	}
 	loaded, err := settings.Load(d.settingsFile)
 	if len(loaded.Shortcuts) > 0 {
 		loaded.Shortcuts = cleanShortcutOverrides(loaded.Shortcuts, d.menu())
@@ -480,17 +484,52 @@ func (d *Desktop) refreshWindows() {
 	}
 }
 
+func (d *Desktop) refreshCLIStatus() {
+	path := cliInstalledPath()
+	for _, a := range d.windows {
+		a.cliPath = path
+		a.cliChecked = true
+		if a.window != nil {
+			a.window.Update(func() {})
+		}
+	}
+}
+
+// showUpdatesAndCheck opens Perch's native in-app Updates view inside Settings
+// and starts a signed update check without spawning an external dialog window.
+func (d *Desktop) showUpdatesAndCheck(preferred *App) {
+	a := d.currentApp(preferred)
+	if a == nil {
+		a = d.openWindow("")
+	}
+	if a == nil {
+		return
+	}
+	a.showSettingsPage(settingsUpdates)
+	if a.updater == nil {
+		a.updater = d.updater
+	}
+	if a.updater != nil {
+		a.updater.checkManual()
+	}
+	a.refreshWindow()
+	d.bringToFront(a)
+}
+
 func (d *Desktop) menu() *mygo.Menu {
 	windowMenu := &mygo.MenuItem{Role: mygo.RoleWindowMenu}
 	if runtime.GOOS != "darwin" {
 		// The framework also binds Close Window to Ctrl+W in this menu.
 		windowMenu.Submenu = []*mygo.MenuItem{{Role: mygo.RoleMinimize}, d.menuItem(closeWindowKeys, func(a *App) { a.window.Close() })}
 	}
-	appItems := []*mygo.MenuItem{{Role: mygo.RoleAbout}}
-	if d.updater != nil && d.updater.menuItem != nil {
-		if item := d.updater.menuItem(); item != nil {
-			appItems = append(appItems, item)
-		}
+	appItems := []*mygo.MenuItem{
+		{Role: mygo.RoleAbout},
+		{
+			Label: locales.CheckForUpdates(),
+			Click: func(_ *mygo.MenuItem, window *mygo.Window) {
+				d.showUpdatesAndCheck(d.appOf(window))
+			},
+		},
 	}
 	appItems = append(appItems,
 		mygo.Separator(),
@@ -626,6 +665,7 @@ func (d *Desktop) toggleCLIInstall(preferred *App, uninstall bool) {
 		mygo.App.WhenReady(func() {
 			d.cliBusy = false
 			mygo.App.SetMenu(d.menu())
+			d.refreshCLIStatus()
 			if message != (toast{}) {
 				if a := d.currentApp(preferred); a != nil {
 					a.tell(message)

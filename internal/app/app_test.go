@@ -1699,12 +1699,12 @@ func TestSettingsChangeTheOpenWindow(t *testing.T) {
 
 	a.showSettings()
 	tester.Frame()
-	for _, want := range []string{"Settings", "Theme", "Grok Bot", "Paper", "Light or dark"} {
+	for _, want := range []string{"Settings", "Theme", "Perch", "Paper", "Warm", "Light or dark"} {
 		if !tester.HasText(want) {
 			t.Fatalf("settings do not show %q; texts %q", want, tester.Texts())
 		}
 	}
-	if err := tester.Click("Reading"); err != nil {
+	if err := tester.Click("Editor & Reading"); err != nil {
 		t.Fatal(err)
 	}
 	tester.Frame()
@@ -2231,7 +2231,7 @@ func TestLanguageSettingsListEveryServer(t *testing.T) {
 func TestChoosingAThemeRecolorsTheWindow(t *testing.T) {
 	a, tester := openWorkspace(t, t.TempDir())
 	tester.Frame()
-	if a.settings.Theme != settings.ThemeGrokBot || a.look.palette.background != paletteFor(settings.ThemeGrokBot, false).background {
+	if a.settings.Theme != settings.ThemePerch || a.look.palette.background != paletteFor(settings.ThemePerch, false).background {
 		t.Fatalf("first launch shows %q", a.settings.Theme)
 	}
 	a.showSettings()

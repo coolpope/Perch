@@ -20,6 +20,7 @@ func newTestDesktop(t *testing.T) (*Desktop, *[]*App) {
 	d.newAppWindow = func(root string) *App {
 		a := New()
 		a.desktop = d
+		a.updater = d.updater
 		a.session.dir = d.sessionDir
 		if root != "" {
 			if err := a.loadFolder(root); err != nil {

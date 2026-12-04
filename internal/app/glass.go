@@ -63,6 +63,7 @@ var (
 	symZoomPane     = chromeIcon{"arrow.up.left.and.arrow.down.right", iconZoomIn}
 	symRestorePane  = chromeIcon{"arrow.down.right.and.arrow.up.left", iconZoomOut}
 	symEqualize     = chromeIcon{"square.grid.2x2", iconEqualize}
+	symDownload     = chromeIcon{"arrow.down.circle.fill", iconRefresh}
 )
 
 // vibrancyFor maps Perch's material preference to the native window vibrancy.
@@ -87,10 +88,10 @@ func vibrancyTintFor(theme settings.Theme, material settings.Material) string {
 	switch theme {
 	case settings.ThemePaper:
 		return "light-dark(rgba(240, 240, 238, 0.12), rgba(20, 20, 22, 0.16))"
-	case settings.ThemePerch:
+	case settings.ThemeWarm:
 		return "light-dark(rgba(248, 243, 232, 0.16), rgba(28, 26, 22, 0.18))"
 	default:
-		return "light-dark(rgba(246, 248, 252, 0.10), rgba(18, 20, 26, 0.16))"
+		return "light-dark(rgba(238, 244, 252, 0.12), rgba(14, 19, 29, 0.22))"
 	}
 }
 

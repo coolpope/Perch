@@ -15,13 +15,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/screenshots/perch-dark.png">
-    <img src=".github/screenshots/perch-light.png" width="880" alt="Perch reading a Go file, with the symbol under the pointer explained by its language server">
+    <img src=".github/screenshots/perch-light.png" width="880" alt="Perch reading Go code across floating split-pane islands in its Liquid Glass interface">
   </picture>
 </p>
 
 When agents write most of the code, you still need a place to see what changed, read it closely and fix a line by hand. An IDE is more than that job needs. Perch is a native code viewer with light editing, and it does only that job.
 
-- **Light.** About 50 MB of memory when idle with a file open. The interface is drawn natively with Metal, with no webview, and language servers start only when you need them.
+- **Light.** About 50 MB of memory when idle with a file open. The interface is drawn natively with Metal and macOS Liquid Glass, with no webview, and language servers start only when you need them.
 - **Made for reading agents' work.** Perch remembers how far you have read, and your progress survives an agent's commits.
 - **Safe beside an agent.** It never touches your Git index, `HEAD` or branches, and it asks before overwriting a file an agent has just rewritten.
 
@@ -29,13 +29,15 @@ Perch is built in Go with [MyGo](https://github.com/egoist/mygo).
 
 ## Install
 
-Download Perch from [Releases](https://github.com/marukolibro/Perch/releases).
+Download Perch from [Releases](https://github.com/marukolibro/Perch/releases). Once installed, release builds support signed in-app auto-updates with binary delta patches via **Perch → Check for Updates…** or **Settings → Updates**.
 
 **macOS 12 or later**, Apple silicon or Intel: open the `.dmg` and drag Perch to Applications. Perch is signed ad hoc, not notarized by Apple, so macOS blocks it the first time. Open it once, then go to **System Settings → Privacy & Security** and choose **Open Anyway**. Or clear the quarantine flag in a terminal:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Perch.app
 ```
+
+You can also drag any folder or file directly onto Perch's Dock or app icon to open it.
 
 **Windows**, x64 or ARM64: unzip `perch-<version>-windows-<arch>.zip` and run `Perch.exe`. It is not signed, so SmartScreen may warn you first: choose **More info → Run anyway**.
 
@@ -49,7 +51,7 @@ Perch is developed and tested on macOS. The Windows and Linux builds compile and
 
 ### Command line (`perch`)
 
-Choose **Perch → Install 'perch' Command in PATH** to add the `perch` launcher to your shell (and uninstall it from the same menu later). Then open folders, files, or exact lines from a terminal:
+Choose **Perch → Install 'perch' Command in PATH** (or toggle it in **Settings → Updates**) to add the `perch` launcher to your shell, and uninstall it from the same place later. Then open folders, files, or exact lines from a terminal:
 
 ```sh
 perch .                              # Open the current folder
@@ -66,7 +68,7 @@ If a file belongs to a window that is already open, Perch reuses that window; ot
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/screenshots/review-dark.png">
-    <img src=".github/screenshots/review-light.png" width="880" alt="The Git page listing a changed file and showing its diff">
+    <img src=".github/screenshots/review-light.png" width="880" alt="The Git page listing changed files as a tree and showing an inline diff">
   </picture>
 </p>
 
@@ -80,11 +82,11 @@ Reviews are kept as Git trees under `refs/perch/`, so they cost nothing in your 
 
 ## Read and find your way
 
-- Syntax highlighting, rendered Markdown including the HTML in READMEs, and previews of PNG, JPEG, GIF, WebP and SVG.
-- Quick open (`⌘P`, also `file:line`), go to line (`⌃G`), project search with include/exclude path filters and recent queries, and find and replace.
-- Through language servers: go to definition, find references, symbols in the file or the project, the type and documentation of the name under the pointer, and the path bar's symbol path.
-- Each project reopens with its tabs, caret, scroll position and layout, in its own window.
-- English and Simplified Chinese, light and dark.
+- **Terminal-grade split panes.** Split right (`⌘D`) or down (`⌘⇧D`) arbitrarily into floating islands with independent tab strips, shared file buffers (zero duplicate memory), directional focus (`⌘⌥←/→/↑/↓`), zoom (`⌘⇧↩`), equalize (`⌘⇧=`), and drag-to-split from tabs or the file tree.
+- **Syntax, Markdown, and media.** Syntax highlighting, three Markdown modes (Preview, dual-island Split, Source) with Table of Contents jump and HTML rendering, plus PNG, JPEG, GIF, WebP, and SVG previews.
+- **Fast navigation.** Quick open (`⌘P`, also `file:line` and `⌘↩` to open in split), go to line (`⌃G`), project search with include/exclude path filters and recent queries, caret whole-word highlights, and find and replace.
+- **Language servers.** Diagnostics, inline completion (`⌃Space`), go to definition, find references, file and project symbols, hover documentation, and path-bar symbol breadcrumbs — started lazily only when needed.
+- **Native appearance.** Three curated themes (**Perch** obsidian & sapphire, **Paper**, **Warm**), live-switchable window materials (Liquid Glass, Frosted, Solid), English and Simplified Chinese, and automatic per-project session restoration.
 
 ## Edit lightly
 
@@ -102,7 +104,7 @@ On Windows and Linux, `⌘` is `Ctrl`, `⌥` is `Alt` and `⌃` is `Ctrl`.
 
 | Action | Shortcut |
 | --- | --- |
-| Go to file, or `file:line` | `⌘P` |
+| Go to file, or `file:line` (`⌘↩` in split) | `⌘P` |
 | Go to line | `⌃G` |
 | Find in file | `⌘F` |
 | Find and replace | `⌥⌘F` |
@@ -111,7 +113,13 @@ On Windows and Linux, `⌘` is `Ctrl`, `⌥` is `Alt` and `⌃` is `Ctrl`.
 | Go to symbol in project | `⌘T` |
 | Go to definition | `F12` or `⌘`-click |
 | Find references | `⇧F12` |
+| Trigger completion | `⌃Space` |
 | Go back / forward | `⌃-` / `⌃⇧-` |
+| Split right / split down | `⌘D` / `⇧⌘D` |
+| Focus pane left / right / up / down | `⌥⌘←` / `⌥⌘→` / `⌥⌘↑` / `⌥⌘↓` |
+| Zoom / restore focused pane | `⇧⌘↩` |
+| Equalize split panes | `⇧⌘=` |
+| Close focused pane | `⌥⌘W` |
 | Next / previous tab | `⌃Tab` or `⇧⌘]` / `⌃⇧Tab` or `⇧⌘[` |
 | Tab 1 to 8 / last tab | `⌘1` to `⌘8` / `⌘9` |
 | Toggle sidebar / reveal in file tree | `⌘B` / `⇧⌘E` |

@@ -32,7 +32,7 @@ func TestLoadKeepsWhatItCanUse(t *testing.T) {
 	}
 
 	file := filepath.Join(dir, "settings.json")
-	text := `{"appearance":"neon","material":"acrylic","fontSize":99,"tabSize":3,"wordWrap":true,"diffLayout":"split"}`
+	text := `{"appearance":"neon","theme":"grokbot","material":"acrylic","fontSize":99,"tabSize":3,"wordWrap":true,"diffLayout":"split"}`
 	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}

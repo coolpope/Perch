@@ -2118,14 +2118,14 @@ func (msgs Messages) SettingColorMode() string {
 	return Catalog.Format(msgs.locale, "settingColorMode", nil)
 }
 
-// ThemeGrokBotAbout says "Black and white with a blue accent"
+// ThemePerchAbout says "Obsidian glass with sapphire accent"
 // in the language the app shows.
-func ThemeGrokBotAbout() string { return In(i18n.Locale()).ThemeGrokBotAbout() }
+func ThemePerchAbout() string { return In(i18n.Locale()).ThemePerchAbout() }
 
-// ThemeGrokBotAbout says "Black and white with a blue accent"
+// ThemePerchAbout says "Obsidian glass with sapphire accent"
 // in the language of msgs.
-func (msgs Messages) ThemeGrokBotAbout() string {
-	return Catalog.Format(msgs.locale, "themeGrokBotAbout", nil)
+func (msgs Messages) ThemePerchAbout() string {
+	return Catalog.Format(msgs.locale, "themePerchAbout", nil)
 }
 
 // ThemePaperAbout says "Neutral sheet with a fine grain"
@@ -2138,14 +2138,14 @@ func (msgs Messages) ThemePaperAbout() string {
 	return Catalog.Format(msgs.locale, "themePaperAbout", nil)
 }
 
-// ThemePerchAbout says "Warm paper and graphite"
+// ThemeWarmAbout says "Warm paper and graphite"
 // in the language the app shows.
-func ThemePerchAbout() string { return In(i18n.Locale()).ThemePerchAbout() }
+func ThemeWarmAbout() string { return In(i18n.Locale()).ThemeWarmAbout() }
 
-// ThemePerchAbout says "Warm paper and graphite"
+// ThemeWarmAbout says "Warm paper and graphite"
 // in the language of msgs.
-func (msgs Messages) ThemePerchAbout() string {
-	return Catalog.Format(msgs.locale, "themePerchAbout", nil)
+func (msgs Messages) ThemeWarmAbout() string {
+	return Catalog.Format(msgs.locale, "themeWarmAbout", nil)
 }
 
 // ClearSearch says "Clear Search"
@@ -3840,4 +3840,412 @@ func CliUninstallFailed() string { return In(i18n.Locale()).CliUninstallFailed()
 // in the language of msgs.
 func (msgs Messages) CliUninstallFailed() string {
 	return Catalog.Format(msgs.locale, "cliUninstallFailed", nil)
+}
+
+// SettingsAppearanceDesc says "Customize themes, window glass, and language"
+// in the language the app shows.
+func SettingsAppearanceDesc() string { return In(i18n.Locale()).SettingsAppearanceDesc() }
+
+// SettingsAppearanceDesc says "Customize themes, window glass, and language"
+// in the language of msgs.
+func (msgs Messages) SettingsAppearanceDesc() string {
+	return Catalog.Format(msgs.locale, "settingsAppearanceDesc", nil)
+}
+
+// SectionEditorReading says "Editor & Reading"
+// in the language the app shows.
+func SectionEditorReading() string { return In(i18n.Locale()).SectionEditorReading() }
+
+// SectionEditorReading says "Editor & Reading"
+// in the language of msgs.
+func (msgs Messages) SectionEditorReading() string {
+	return Catalog.Format(msgs.locale, "sectionEditorReading", nil)
+}
+
+// SettingsEditorDesc says "Adjust typography, Markdown preview, and diff layout"
+// in the language the app shows.
+func SettingsEditorDesc() string { return In(i18n.Locale()).SettingsEditorDesc() }
+
+// SettingsEditorDesc says "Adjust typography, Markdown preview, and diff layout"
+// in the language of msgs.
+func (msgs Messages) SettingsEditorDesc() string {
+	return Catalog.Format(msgs.locale, "settingsEditorDesc", nil)
+}
+
+// SettingsLanguagesDesc says "Enable built-in language servers or configure your own"
+// in the language the app shows.
+func SettingsLanguagesDesc() string { return In(i18n.Locale()).SettingsLanguagesDesc() }
+
+// SettingsLanguagesDesc says "Enable built-in language servers or configure your own"
+// in the language of msgs.
+func (msgs Messages) SettingsLanguagesDesc() string {
+	return Catalog.Format(msgs.locale, "settingsLanguagesDesc", nil)
+}
+
+// SettingsShortcutsDesc says "Click any shortcut to customize its key binding"
+// in the language the app shows.
+func SettingsShortcutsDesc() string { return In(i18n.Locale()).SettingsShortcutsDesc() }
+
+// SettingsShortcutsDesc says "Click any shortcut to customize its key binding"
+// in the language of msgs.
+func (msgs Messages) SettingsShortcutsDesc() string {
+	return Catalog.Format(msgs.locale, "settingsShortcutsDesc", nil)
+}
+
+// SettingsUpdatesDesc says "Signed in-app updates and command-line tools"
+// in the language the app shows.
+func SettingsUpdatesDesc() string { return In(i18n.Locale()).SettingsUpdatesDesc() }
+
+// SettingsUpdatesDesc says "Signed in-app updates and command-line tools"
+// in the language of msgs.
+func (msgs Messages) SettingsUpdatesDesc() string {
+	return Catalog.Format(msgs.locale, "settingsUpdatesDesc", nil)
+}
+
+// SettingCLILabel says "Command line (perch)"
+// in the language the app shows.
+func SettingCLILabel() string { return In(i18n.Locale()).SettingCLILabel() }
+
+// SettingCLILabel says "Command line (perch)"
+// in the language of msgs.
+func (msgs Messages) SettingCLILabel() string {
+	return Catalog.Format(msgs.locale, "settingCLILabel", nil)
+}
+
+// SettingCLIDetail says "Open folders and file:line locations from a terminal"
+// in the language the app shows.
+func SettingCLIDetail() string { return In(i18n.Locale()).SettingCLIDetail() }
+
+// SettingCLIDetail says "Open folders and file:line locations from a terminal"
+// in the language of msgs.
+func (msgs Messages) SettingCLIDetail() string {
+	return Catalog.Format(msgs.locale, "settingCLIDetail", nil)
+}
+
+// SettingCLIInstalledDetail says "Installed at {path}"
+// in the language the app shows.
+func SettingCLIInstalledDetail(path string) string {
+	return In(i18n.Locale()).SettingCLIInstalledDetail(path)
+}
+
+// SettingCLIInstalledDetail says "Installed at {path}"
+// in the language of msgs.
+func (msgs Messages) SettingCLIInstalledDetail(path string) string {
+	return Catalog.Format(msgs.locale, "settingCLIInstalledDetail", map[string]any{"path": path})
+}
+
+// CliActionInstall says "Install"
+// in the language the app shows.
+func CliActionInstall() string { return In(i18n.Locale()).CliActionInstall() }
+
+// CliActionInstall says "Install"
+// in the language of msgs.
+func (msgs Messages) CliActionInstall() string {
+	return Catalog.Format(msgs.locale, "cliActionInstall", nil)
+}
+
+// CliActionUninstall says "Uninstall"
+// in the language the app shows.
+func CliActionUninstall() string { return In(i18n.Locale()).CliActionUninstall() }
+
+// CliActionUninstall says "Uninstall"
+// in the language of msgs.
+func (msgs Messages) CliActionUninstall() string {
+	return Catalog.Format(msgs.locale, "cliActionUninstall", nil)
+}
+
+// SettingMarkdownDetail says "Default mode when opening Markdown files"
+// in the language the app shows.
+func SettingMarkdownDetail() string { return In(i18n.Locale()).SettingMarkdownDetail() }
+
+// SettingMarkdownDetail says "Default mode when opening Markdown files"
+// in the language of msgs.
+func (msgs Messages) SettingMarkdownDetail() string {
+	return Catalog.Format(msgs.locale, "settingMarkdownDetail", nil)
+}
+
+// SettingDiffDetail says "Default layout when reviewing Git changes"
+// in the language the app shows.
+func SettingDiffDetail() string { return In(i18n.Locale()).SettingDiffDetail() }
+
+// SettingDiffDetail says "Default layout when reviewing Git changes"
+// in the language of msgs.
+func (msgs Messages) SettingDiffDetail() string {
+	return Catalog.Format(msgs.locale, "settingDiffDetail", nil)
+}
+
+// EditorPreviewLabel says "Preview"
+// in the language the app shows.
+func EditorPreviewLabel() string { return In(i18n.Locale()).EditorPreviewLabel() }
+
+// EditorPreviewLabel says "Preview"
+// in the language of msgs.
+func (msgs Messages) EditorPreviewLabel() string {
+	return Catalog.Format(msgs.locale, "editorPreviewLabel", nil)
+}
+
+// SettingFontSizeDetail says "Applied across code editors and diff views"
+// in the language the app shows.
+func SettingFontSizeDetail() string { return In(i18n.Locale()).SettingFontSizeDetail() }
+
+// SettingFontSizeDetail says "Applied across code editors and diff views"
+// in the language of msgs.
+func (msgs Messages) SettingFontSizeDetail() string {
+	return Catalog.Format(msgs.locale, "settingFontSizeDetail", nil)
+}
+
+// SettingTabSizeDetail says "Spaces per indent level when not inferred from file"
+// in the language the app shows.
+func SettingTabSizeDetail() string { return In(i18n.Locale()).SettingTabSizeDetail() }
+
+// SettingTabSizeDetail says "Spaces per indent level when not inferred from file"
+// in the language of msgs.
+func (msgs Messages) SettingTabSizeDetail() string {
+	return Catalog.Format(msgs.locale, "settingTabSizeDetail", nil)
+}
+
+// SettingWrapDetail says "Wrap lines that extend past the viewport width"
+// in the language the app shows.
+func SettingWrapDetail() string { return In(i18n.Locale()).SettingWrapDetail() }
+
+// SettingWrapDetail says "Wrap lines that extend past the viewport width"
+// in the language of msgs.
+func (msgs Messages) SettingWrapDetail() string {
+	return Catalog.Format(msgs.locale, "settingWrapDetail", nil)
+}
+
+// UpdateUpToDateTitle says "Perch is up to date"
+// in the language the app shows.
+func UpdateUpToDateTitle() string { return In(i18n.Locale()).UpdateUpToDateTitle() }
+
+// UpdateUpToDateTitle says "Perch is up to date"
+// in the language of msgs.
+func (msgs Messages) UpdateUpToDateTitle() string {
+	return Catalog.Format(msgs.locale, "updateUpToDateTitle", nil)
+}
+
+// UpdateUpToDateBadge says "Up to Date"
+// in the language the app shows.
+func UpdateUpToDateBadge() string { return In(i18n.Locale()).UpdateUpToDateBadge() }
+
+// UpdateUpToDateBadge says "Up to Date"
+// in the language of msgs.
+func (msgs Messages) UpdateUpToDateBadge() string {
+	return Catalog.Format(msgs.locale, "updateUpToDateBadge", nil)
+}
+
+// UpdateCheckingTitle says "Checking for updates…"
+// in the language the app shows.
+func UpdateCheckingTitle() string { return In(i18n.Locale()).UpdateCheckingTitle() }
+
+// UpdateCheckingTitle says "Checking for updates…"
+// in the language of msgs.
+func (msgs Messages) UpdateCheckingTitle() string {
+	return Catalog.Format(msgs.locale, "updateCheckingTitle", nil)
+}
+
+// UpdateCheckingDetail says "Contacting GitHub Releases for the latest signed build"
+// in the language the app shows.
+func UpdateCheckingDetail() string { return In(i18n.Locale()).UpdateCheckingDetail() }
+
+// UpdateCheckingDetail says "Contacting GitHub Releases for the latest signed build"
+// in the language of msgs.
+func (msgs Messages) UpdateCheckingDetail() string {
+	return Catalog.Format(msgs.locale, "updateCheckingDetail", nil)
+}
+
+// UpdateAvailableTitle says "Perch {version} is available"
+// in the language the app shows.
+func UpdateAvailableTitle(version string) string {
+	return In(i18n.Locale()).UpdateAvailableTitle(version)
+}
+
+// UpdateAvailableTitle says "Perch {version} is available"
+// in the language of msgs.
+func (msgs Messages) UpdateAvailableTitle(version string) string {
+	return Catalog.Format(msgs.locale, "updateAvailableTitle", map[string]any{"version": version})
+}
+
+// UpdateInstallNow says "Update Now"
+// in the language the app shows.
+func UpdateInstallNow() string { return In(i18n.Locale()).UpdateInstallNow() }
+
+// UpdateInstallNow says "Update Now"
+// in the language of msgs.
+func (msgs Messages) UpdateInstallNow() string {
+	return Catalog.Format(msgs.locale, "updateInstallNow", nil)
+}
+
+// UpdateSkipVersion says "Skip This Version"
+// in the language the app shows.
+func UpdateSkipVersion() string { return In(i18n.Locale()).UpdateSkipVersion() }
+
+// UpdateSkipVersion says "Skip This Version"
+// in the language of msgs.
+func (msgs Messages) UpdateSkipVersion() string {
+	return Catalog.Format(msgs.locale, "updateSkipVersion", nil)
+}
+
+// UpdateDownloadingTitle says "Downloading Perch {version}…"
+// in the language the app shows.
+func UpdateDownloadingTitle(version string) string {
+	return In(i18n.Locale()).UpdateDownloadingTitle(version)
+}
+
+// UpdateDownloadingTitle says "Downloading Perch {version}…"
+// in the language of msgs.
+func (msgs Messages) UpdateDownloadingTitle(version string) string {
+	return Catalog.Format(msgs.locale, "updateDownloadingTitle", map[string]any{"version": version})
+}
+
+// UpdateInstallingTitle says "Installing Perch {version}…"
+// in the language the app shows.
+func UpdateInstallingTitle(version string) string {
+	return In(i18n.Locale()).UpdateInstallingTitle(version)
+}
+
+// UpdateInstallingTitle says "Installing Perch {version}…"
+// in the language of msgs.
+func (msgs Messages) UpdateInstallingTitle(version string) string {
+	return Catalog.Format(msgs.locale, "updateInstallingTitle", map[string]any{"version": version})
+}
+
+// UpdateInstallingDetail says "Verifying Ed25519 signature and preparing the new version"
+// in the language the app shows.
+func UpdateInstallingDetail() string { return In(i18n.Locale()).UpdateInstallingDetail() }
+
+// UpdateInstallingDetail says "Verifying Ed25519 signature and preparing the new version"
+// in the language of msgs.
+func (msgs Messages) UpdateInstallingDetail() string {
+	return Catalog.Format(msgs.locale, "updateInstallingDetail", nil)
+}
+
+// UpdateReadyTitle says "Perch {version} is ready"
+// in the language the app shows.
+func UpdateReadyTitle(version string) string { return In(i18n.Locale()).UpdateReadyTitle(version) }
+
+// UpdateReadyTitle says "Perch {version} is ready"
+// in the language of msgs.
+func (msgs Messages) UpdateReadyTitle(version string) string {
+	return Catalog.Format(msgs.locale, "updateReadyTitle", map[string]any{"version": version})
+}
+
+// UpdateReadyBadge says "Ready"
+// in the language the app shows.
+func UpdateReadyBadge() string { return In(i18n.Locale()).UpdateReadyBadge() }
+
+// UpdateReadyBadge says "Ready"
+// in the language of msgs.
+func (msgs Messages) UpdateReadyBadge() string {
+	return Catalog.Format(msgs.locale, "updateReadyBadge", nil)
+}
+
+// UpdateReadyDetail says "Restart Perch to finish applying the update."
+// in the language the app shows.
+func UpdateReadyDetail() string { return In(i18n.Locale()).UpdateReadyDetail() }
+
+// UpdateReadyDetail says "Restart Perch to finish applying the update."
+// in the language of msgs.
+func (msgs Messages) UpdateReadyDetail() string {
+	return Catalog.Format(msgs.locale, "updateReadyDetail", nil)
+}
+
+// UpdateRelaunchNow says "Restart to Update"
+// in the language the app shows.
+func UpdateRelaunchNow() string { return In(i18n.Locale()).UpdateRelaunchNow() }
+
+// UpdateRelaunchNow says "Restart to Update"
+// in the language of msgs.
+func (msgs Messages) UpdateRelaunchNow() string {
+	return Catalog.Format(msgs.locale, "updateRelaunchNow", nil)
+}
+
+// UpdateErrorTitle says "Update check failed"
+// in the language the app shows.
+func UpdateErrorTitle() string { return In(i18n.Locale()).UpdateErrorTitle() }
+
+// UpdateErrorTitle says "Update check failed"
+// in the language of msgs.
+func (msgs Messages) UpdateErrorTitle() string {
+	return Catalog.Format(msgs.locale, "updateErrorTitle", nil)
+}
+
+// UpdateInstallErrorTitle says "Could not install update"
+// in the language the app shows.
+func UpdateInstallErrorTitle() string { return In(i18n.Locale()).UpdateInstallErrorTitle() }
+
+// UpdateInstallErrorTitle says "Could not install update"
+// in the language of msgs.
+func (msgs Messages) UpdateInstallErrorTitle() string {
+	return Catalog.Format(msgs.locale, "updateInstallErrorTitle", nil)
+}
+
+// UpdateRetry says "Try Again"
+// in the language the app shows.
+func UpdateRetry() string { return In(i18n.Locale()).UpdateRetry() }
+
+// UpdateRetry says "Try Again"
+// in the language of msgs.
+func (msgs Messages) UpdateRetry() string {
+	return Catalog.Format(msgs.locale, "updateRetry", nil)
+}
+
+// UpdateUnavailableTitle says "In-app updates unavailable"
+// in the language the app shows.
+func UpdateUnavailableTitle() string { return In(i18n.Locale()).UpdateUnavailableTitle() }
+
+// UpdateUnavailableTitle says "In-app updates unavailable"
+// in the language of msgs.
+func (msgs Messages) UpdateUnavailableTitle() string {
+	return Catalog.Format(msgs.locale, "updateUnavailableTitle", nil)
+}
+
+// UpdateReleaseNotes says "What's New"
+// in the language the app shows.
+func UpdateReleaseNotes() string { return In(i18n.Locale()).UpdateReleaseNotes() }
+
+// UpdateReleaseNotes says "What's New"
+// in the language of msgs.
+func (msgs Messages) UpdateReleaseNotes() string {
+	return Catalog.Format(msgs.locale, "updateReleaseNotes", nil)
+}
+
+// UpdateSourceLabel says "Update channel"
+// in the language the app shows.
+func UpdateSourceLabel() string { return In(i18n.Locale()).UpdateSourceLabel() }
+
+// UpdateSourceLabel says "Update channel"
+// in the language of msgs.
+func (msgs Messages) UpdateSourceLabel() string {
+	return Catalog.Format(msgs.locale, "updateSourceLabel", nil)
+}
+
+// UpdateSourceDetail says "GitHub Releases with Ed25519 signature verification"
+// in the language the app shows.
+func UpdateSourceDetail() string { return In(i18n.Locale()).UpdateSourceDetail() }
+
+// UpdateSourceDetail says "GitHub Releases with Ed25519 signature verification"
+// in the language of msgs.
+func (msgs Messages) UpdateSourceDetail() string {
+	return Catalog.Format(msgs.locale, "updateSourceDetail", nil)
+}
+
+// UpdateViewReleases says "View Releases"
+// in the language the app shows.
+func UpdateViewReleases() string { return In(i18n.Locale()).UpdateViewReleases() }
+
+// UpdateViewReleases says "View Releases"
+// in the language of msgs.
+func (msgs Messages) UpdateViewReleases() string {
+	return Catalog.Format(msgs.locale, "updateViewReleases", nil)
+}
+
+// UpdateCheckNow says "Check Now"
+// in the language the app shows.
+func UpdateCheckNow() string { return In(i18n.Locale()).UpdateCheckNow() }
+
+// UpdateCheckNow says "Check Now"
+// in the language of msgs.
+func (msgs Messages) UpdateCheckNow() string {
+	return Catalog.Format(msgs.locale, "updateCheckNow", nil)
 }

@@ -94,7 +94,9 @@ type App struct {
 	// chose, empty while Perch follows the system.
 	chosenLanguage func() string
 	setLanguage    func(string)
-	updater        *updaterBridge
+	updater        *updaterController
+	cliPath        string
+	cliChecked     bool
 
 	documents []*document
 	active    int
@@ -144,7 +146,6 @@ func New() *App {
 		active:       noDocument,
 		looks:        map[lookKey]*look{},
 		settings:     settings.Default(),
-		updater:      desktopUpdater,
 		trashItem:    mygo.Shell.TrashItem,
 		copyText:     mygo.Clipboard.WriteText,
 	}

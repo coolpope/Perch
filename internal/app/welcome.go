@@ -48,9 +48,10 @@ func (a *App) welcomeView(c *ui.Context) {
 				Padding(28, 28, 22, 28).Gap(10).AlignItems(ui.Center)
 			a.glassOverlay(card, radiusDialog)
 			card.Children(func() {
-				badge := ui.Box(c).Size(48, 48).Center().Radius(14).Background(a.activeAccent(c).Alpha(0.14))
+				badge := ui.Box(c).Size(58, 58).Center().Radius(14).
+					Shadow(0, 6, 18, 0, ui.RGBA(15, 23, 42, 0.22))
 				badge.Children(func() {
-					ui.Icon(c, iconPerch).FontSize(28).TextColor(a.activeAccent(c))
+					appIconView(c, 58)
 				})
 				ui.Text(c, "Perch").FontSize(24).FontWeight(600).LetterSpacing(-0.3).Padding(4, 0, 0, 0)
 				ui.Text(c, locales.AppTagline()).TextColor(colors.muted).TextAlign(ui.Center)

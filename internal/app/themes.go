@@ -29,9 +29,9 @@ type themeChoice struct {
 // themeChoices lists the themes in the order the settings show them.
 func themeChoices() []themeChoice {
 	return []themeChoice{
-		{settings.ThemeGrokBot, func() string { return "Grok Bot" }, locales.ThemeGrokBotAbout},
-		{settings.ThemePaper, func() string { return "Paper" }, locales.ThemePaperAbout},
 		{settings.ThemePerch, func() string { return "Perch" }, locales.ThemePerchAbout},
+		{settings.ThemePaper, func() string { return "Paper" }, locales.ThemePaperAbout},
+		{settings.ThemeWarm, func() string { return "Warm" }, locales.ThemeWarmAbout},
 	}
 }
 
@@ -42,14 +42,14 @@ func paletteFor(theme settings.Theme, dark bool) palette {
 		return paperDarkPalette().completed(true)
 	case theme == settings.ThemePaper:
 		return paperLightPalette().completed(false)
-	case theme == settings.ThemePerch && dark:
-		return perchDarkPalette().completed(true)
-	case theme == settings.ThemePerch:
-		return perchLightPalette().completed(false)
+	case theme == settings.ThemeWarm && dark:
+		return warmDarkPalette().completed(true)
+	case theme == settings.ThemeWarm:
+		return warmLightPalette().completed(false)
 	case dark:
-		return grokBotDarkPalette().completed(true)
+		return perchDarkPalette().completed(true)
 	default:
-		return grokBotLightPalette().completed(false)
+		return perchLightPalette().completed(false)
 	}
 }
 
@@ -100,71 +100,71 @@ func (p palette) completed(dark bool) palette {
 	return p
 }
 
-// grokBotLightPalette matches the Perch Liquid Glass Light design specification.
-func grokBotLightPalette() palette {
+// perchLightPalette is the daylight twin of Perch's obsidian-and-sapphire app
+// icon: optical white surfaces, cool titanium glass chrome, and electric
+// sapphire accents.
+func perchLightPalette() palette {
 	return palette{
-		background:  ui.Hex("#ffffff"),
-		elevated:    ui.Hex("#f8f9fb"),
-		sidebar:     ui.Hex("#f3f4f6"),
-		hover:       ui.Hex("#e9ecf0"),
-		border:      ui.RGBA(15, 23, 42, 0.09),
-		text:        ui.Hex("#18191c"),
-		muted:       ui.Hex("#656a74"),
-		accent:      ui.Hex("#1478f5"),
-		warning:     ui.Hex("#b36b00"),
-		danger:      ui.Hex("#d42b38"),
-		keyword:     ui.Hex("#7644cc"),
-		typeName:    ui.Hex("#007f72"),
-		function:    ui.Hex("#0b68cc"),
-		str:         ui.Hex("#008248"),
-		number:      ui.Hex("#c14c00"),
-		comment:     ui.Hex("#858b96"),
-		markup:      ui.Hex("#b36b00"),
-		code:        ui.Hex("#1f2329"),
-		fill:        ui.Hex("#18191c"),
-		fillHover:   ui.Hex("#32343a"),
-		fillPressed: ui.Hex("#4c4f57"),
-		fillText:    ui.Hex("#ffffff"),
-		gutter:      ui.Hex("#9298a4"),
-		gutterNow:   ui.Hex("#18191c"),
-		selection:   ui.RGBA(20, 120, 245, 0.18),
-		added:       ui.Hex("#129b58"),
-		changed:     ui.Hex("#1478f5"),
-		removed:     ui.Hex("#e0313f"),
+		background:   ui.Hex("#ffffff"),
+		elevated:     ui.Hex("#f4f7fb"),
+		sidebar:      ui.Hex("#edf2f8"),
+		hover:        ui.Hex("#e3ebf5"),
+		border:       ui.RGBA(14, 24, 44, 0.09),
+		chromeBorder: ui.RGBA(14, 24, 44, 0.10),
+		text:         ui.Hex("#101622"),
+		muted:        ui.Hex("#5c6b82"),
+		accent:       ui.Hex("#1877f7"),
+		warning:      ui.Hex("#b4690e"),
+		danger:       ui.Hex("#d93044"),
+		keyword:      ui.Hex("#5a4be0"),
+		typeName:     ui.Hex("#087f7c"),
+		function:     ui.Hex("#0f62d8"),
+		str:          ui.Hex("#0c8252"),
+		number:       ui.Hex("#b9560a"),
+		comment:      ui.Hex("#8190a7"),
+		markup:       ui.Hex("#7849c2"),
+		code:         ui.Hex("#172030"),
+		gutter:       ui.Hex("#8c9bb1"),
+		gutterNow:    ui.Hex("#101622"),
+		selection:    ui.RGBA(24, 119, 247, 0.17),
+		added:        ui.Hex("#10985c"),
+		changed:      ui.Hex("#1877f7"),
+		removed:      ui.Hex("#e03647"),
 	}
 }
 
-// grokBotDarkPalette matches the Perch Liquid Glass Dark design specification.
-func grokBotDarkPalette() palette {
+// perchDarkPalette pulls directly from Perch's obsidian Liquid Glass app icon:
+// deep blue-slate titanium surfaces, optical frosted-white typography, and the
+// icon's electric sapphire horizontal accent.
+func perchDarkPalette() palette {
 	return palette{
-		background:  ui.Hex("#151619"),
-		elevated:    ui.Hex("#1c1e22"),
-		sidebar:     ui.Hex("#111215"),
-		hover:       ui.Hex("#262930"),
-		border:      ui.RGBA(255, 255, 255, 0.085),
-		text:        ui.Hex("#eceef2"),
-		muted:       ui.Hex("#989fa9"),
-		accent:      ui.Hex("#4d9bff"),
-		warning:     ui.Hex("#eab042"),
-		danger:      ui.Hex("#ff6468"),
-		keyword:     ui.Hex("#c09cff"),
-		typeName:    ui.Hex("#33cbbd"),
-		function:    ui.Hex("#8fb0ff"),
-		str:         ui.Hex("#93c47d"),
-		number:      ui.Hex("#db9c5c"),
-		comment:     ui.Hex("#7e838c"),
-		markup:      ui.Hex("#cfb47c"),
-		code:        ui.Hex("#dcd8d2"),
-		fill:        ui.Hex("#f0f2f6"),
-		fillHover:   ui.Hex("#d8dce4"),
-		fillPressed: ui.Hex("#bfc5d0"),
-		fillText:    ui.Hex("#141518"),
-		gutter:      ui.Hex("#676d78"),
-		gutterNow:   ui.Hex("#eceef2"),
-		selection:   ui.RGBA(77, 155, 255, 0.24),
-		added:       ui.Hex("#20c474"),
-		changed:     ui.Hex("#4d9bff"),
-		removed:     ui.Hex("#ff6468"),
+		background:    ui.Hex("#131822"),
+		elevated:      ui.Hex("#1b2230"),
+		sidebar:       ui.Hex("#0d1118"),
+		hover:         ui.Hex("#242d3e"),
+		glassHover:    ui.RGBA(216, 232, 255, 0.08),
+		glassSelected: ui.RGBA(46, 139, 255, 0.16),
+		border:        ui.RGBA(208, 226, 255, 0.095),
+		chromeBorder:  ui.RGBA(208, 226, 255, 0.125),
+		text:          ui.Hex("#eaf1fb"),
+		muted:         ui.Hex("#8696ae"),
+		accent:        ui.Hex("#2e8bff"),
+		warning:       ui.Hex("#efb348"),
+		danger:        ui.Hex("#ff6470"),
+		keyword:       ui.Hex("#a89cff"),
+		typeName:      ui.Hex("#4fd8ca"),
+		function:      ui.Hex("#66b2ff"),
+		str:           ui.Hex("#73dca6"),
+		number:        ui.Hex("#f0b86b"),
+		comment:       ui.Hex("#62728b"),
+		markup:        ui.Hex("#c6a4ff"),
+		code:          ui.Hex("#dde6f4"),
+		gutter:        ui.Hex("#58677e"),
+		gutterNow:     ui.Hex("#eaf1fb"),
+		selection:     ui.RGBA(46, 139, 255, 0.24),
+		added:         ui.Hex("#27c983"),
+		changed:       ui.Hex("#2e8bff"),
+		removed:       ui.Hex("#ff6470"),
 	}
 }
 
@@ -219,8 +219,8 @@ func paperDarkPalette() palette {
 	}
 }
 
-// perchLightPalette is warm paper with the blue of the app icon.
-func perchLightPalette() palette {
+// warmLightPalette is warm paper with cobalt accents for long reading sessions.
+func warmLightPalette() palette {
 	return palette{
 		background: ui.Hex("#fbfaf7"),
 		elevated:   ui.Hex("#f3f1eb"),
@@ -242,8 +242,8 @@ func perchLightPalette() palette {
 	}
 }
 
-// perchDarkPalette is warm graphite with the blue of the app icon.
-func perchDarkPalette() palette {
+// warmDarkPalette is warm graphite with soft cobalt accents.
+func warmDarkPalette() palette {
 	return palette{
 		background: ui.Hex("#1c1b19"),
 		elevated:   ui.Hex("#24221f"),

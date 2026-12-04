@@ -121,28 +121,40 @@ func (a *App) languagesContent(c *ui.Context) {
 	a.settingsCard(c, func() {
 		for index, language := range a.languages.languages {
 			c.Key(language.ID)
-			a.languageRowView(c, language, !slices.Contains(a.settings.DisabledLanguages, language.ID), index > 0)
+			if index > 0 {
+				a.settingsInsetDivider(c)
+			}
+			a.languageRowView(c, language, !slices.Contains(a.settings.DisabledLanguages, language.ID))
 		}
 	})
 	a.languagesFooterView(c)
 }
 
-func (a *App) languageRowView(c *ui.Context, language lsp.Language, enabled bool, divided bool) {
+func (a *App) languageRowView(c *ui.Context, language lsp.Language, enabled bool) {
 	colors := a.look.palette
-	row := ui.Row(c).FillWidth().Height(languageRowHeight).Gap(10).Padding(0, 14).AlignItems(ui.Center)
-	if divided {
-		row.BorderWidth(1, 0, 0, 0).BorderColor(colors.border)
-	}
-	row.Children(func() {
+	ui.Row(c).FillWidth().MinHeight(languageRowHeight).Gap(12).Padding(10, 16).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(3).Children(func() {
-			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, language.Name).MaxLines(1)
+			ui.Row(c).Gap(7).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, language.Name).FontSize(13.5).FontWeight(500).MaxLines(1)
 				if language.Custom {
-					ui.Text(c, locales.LanguageCustom()).FontSize(smallFontSize - 1).TextColor(colors.accent)
+					a.statusPill(c, locales.LanguageCustom(), a.activeAccent(c))
 				}
 			})
-			ui.Text(c, language.Server.Name+" · "+a.languageStatus(language)).
-				FontSize(smallFontSize - 1).TextColor(colors.muted).MaxLines(1)
+			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+				dotColor := colors.muted.Alpha(0.45)
+				switch {
+				case !a.languages.checked:
+					dotColor = a.activeAccent(c).Alpha(0.75)
+				case a.languages.installed[language.ID]:
+					dotColor = colors.added
+					if dotColor.A == 0 {
+						dotColor = ui.Hex("#129b58")
+					}
+				}
+				ui.Box(c).Size(6, 6).Radius(3).Background(dotColor).Shrink(0)
+				ui.Text(c, language.Server.Name+" · "+a.languageStatus(language)).
+					FontSize(smallFontSize - 0.5).TextColor(colors.muted).MaxLines(1)
+			})
 		})
 		a.languageInstallView(c, language)
 		on := enabled
@@ -174,26 +186,26 @@ func (a *App) languageInstallView(c *ui.Context, language lsp.Language) {
 	if page.copied == language.ID {
 		label = locales.CopiedToClipboard()
 	}
-	if ui.Button(c, label).Shrink(0).Clicked() {
+	if a.settingsGhostButton(c, label).Clicked() {
 		c.WriteClipboard(language.Server.Install)
 		page.copied = language.ID
 	}
 }
 
 func (a *App) languagesFooterView(c *ui.Context) {
-	ui.Column(c).FillWidth().Gap(10).Children(func() {
+	a.settingsCardElement(c).Padding(14, 16).Gap(12).Children(func() {
 		ui.Text(c, locales.LanguageConfigHint()).FontSize(smallFontSize).TextColor(a.look.palette.muted)
-		ui.Row(c).FillWidth().Gap(8).Children(func() {
+		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Spacer(c)
 			label := locales.CopyExample()
 			if a.languages.copied == copiedExample {
 				label = locales.CopiedToClipboard()
 			}
-			if ui.Button(c, label).Clicked() {
+			if a.settingsGhostButton(c, label).Clicked() {
 				c.WriteClipboard(lsp.ConfigExample)
 				a.languages.copied = copiedExample
 			}
-			if a.languageFile != "" && ui.Button(c, locales.OpenLanguageConfig()).Clicked() {
+			if a.languageFile != "" && a.glassActionButton(c, locales.OpenLanguageConfig()).Clicked() {
 				a.openLanguageConfig(c)
 			}
 		})

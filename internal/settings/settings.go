@@ -33,9 +33,9 @@ type Theme string
 
 // The themes to choose from.
 const (
-	ThemeGrokBot Theme = "grokbot"
-	ThemePaper   Theme = "paper"
-	ThemePerch   Theme = "perch"
+	ThemePerch Theme = "perch"
+	ThemePaper Theme = "paper"
+	ThemeWarm  Theme = "warm"
 )
 
 // Material is the window backdrop and floating control material on macOS.
@@ -89,7 +89,7 @@ type Settings struct {
 func Default() Settings {
 	return Settings{
 		Appearance:   AppearanceSystem,
-		Theme:        ThemeGrokBot,
+		Theme:        ThemePerch,
 		Material:     MaterialGlass,
 		FontSize:     DefaultFontSize,
 		MarkdownView: MarkdownPreview,
@@ -103,7 +103,7 @@ func valid(s Settings) Settings {
 	if !slices.Contains([]Appearance{AppearanceSystem, AppearanceLight, AppearanceDark}, s.Appearance) {
 		s.Appearance = defaults.Appearance
 	}
-	if !slices.Contains([]Theme{ThemeGrokBot, ThemePaper, ThemePerch}, s.Theme) {
+	if !slices.Contains([]Theme{ThemePerch, ThemePaper, ThemeWarm}, s.Theme) {
 		s.Theme = defaults.Theme
 	}
 	if !slices.Contains([]Material{MaterialGlass, MaterialSidebar, MaterialSolid}, s.Material) {
