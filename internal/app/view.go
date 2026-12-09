@@ -629,6 +629,8 @@ func (a *App) stageRightControls(c *ui.Context) {
 				a.markdownModeCapsule(c, d)
 			case d.isSVG():
 				a.svgModeCapsule(c, d)
+			case d.isHTML():
+				a.htmlBrowserCapsule(c, d)
 			}
 		}
 		a.splitButtonsView(c)
@@ -652,6 +654,29 @@ func (a *App) svgModeCapsule(c *ui.Context, d *document) {
 	a.modePillSwitcher(c, &d.markdownView, []modeOption{
 		{value: markdownPreview, label: locales.MarkdownPreview()},
 		{value: markdownSource, label: locales.MarkdownSource()},
+	})
+}
+
+func (a *App) htmlBrowserCapsule(c *ui.Context, d *document) {
+	label := locales.OpenInBrowser()
+	tip := label
+	if key := openInBrowserKeys.binding(a.settings).label(); key != "" {
+		tip = label + "  " + key
+	}
+	btn := ui.ButtonBase(c).Height(chromeControlHeight).Padding(0, 11).Gap(5).Radius(radiusPill).Shrink(0).
+		Center().Role(ui.RoleButton).Label(label).Tooltip(tip)
+	hovered := btn.Hovered()
+	a.styleGlassWell(btn, hovered)
+	tint := a.vibrancyInk(hovered)
+	if hovered {
+		tint = a.look.palette.text
+	}
+	if btn.Clicked() {
+		a.openDocumentInBrowser(d)
+	}
+	btn.Children(func() {
+		chromeIconView(c, symBrowser, 13, tint)
+		ui.Text(c, locales.OpenInBrowserShort()).FontSize(smallFontSize).FontWeight(500).TextColor(tint)
 	})
 }
 

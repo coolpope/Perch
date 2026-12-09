@@ -417,5 +417,8 @@
   "updateSourceLabel": "更新通道",
   "updateSourceDetail": "GitHub Releases · Ed25519 签名与增量补丁",
   "updateViewReleases": "查看所有版本",
-  "updateCheckNow": "立即检查"
+  "updateCheckNow": "立即检查",
+  "openInBrowser": "在浏览器中打开",
+  "openInBrowserShort": "浏览器",
+  "browserOpenFailed": "无法在浏览器中打开 {name}"
 }

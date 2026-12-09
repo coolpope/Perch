@@ -99,6 +99,7 @@ type fileMenuIcons struct {
 	copyLink  *mygo.MenuIcon
 	reveal    *mygo.MenuIcon
 	locate    *mygo.MenuIcon
+	browser   *mygo.MenuIcon
 }
 
 // menuIcons makes the menu's pictures the first time the menu opens.
@@ -106,7 +107,7 @@ var menuIcons = sync.OnceValue(func() fileMenuIcons {
 	return fileMenuIcons{
 		newFile: mustMenuIcon(iconFilePlus), newFolder: mustMenuIcon(iconFolderPlus), rename: mustMenuIcon(iconPencil),
 		trash: mustMenuIcon(iconTrash), copyPath: mustMenuIcon(iconCopy), copyLink: mustMenuIcon(iconLink),
-		reveal: mustMenuIcon(iconReveal), locate: mustMenuIcon(iconLocate),
+		reveal: mustMenuIcon(iconReveal), locate: mustMenuIcon(iconLocate), browser: mustMenuIcon(iconBrowser),
 	}
 })
 
@@ -146,6 +147,11 @@ func (a *App) fileMenu(m *ui.Menu, target string) {
 	}
 	if m.Item(revealLabel(runtime.GOOS)).Icon(icons.reveal).Chosen() {
 		a.revealInFolder(target)
+	}
+	if target != "." && !a.entries[target].IsDir && isHTMLPath(target) {
+		if m.Item(locales.OpenInBrowser()).Icon(icons.browser).Chosen() {
+			a.openPathInBrowser(target)
+		}
 	}
 	if target == "." {
 		return

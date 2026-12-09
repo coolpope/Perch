@@ -46,6 +46,7 @@ var (
 	nextTabKeys           = shortcutAction{"nextTab", locales.MenuNextTab, keyCombo{ui.Cmd | ui.Shift, "]"}}
 	previousTabKeys       = shortcutAction{"previousTab", locales.MenuPreviousTab, keyCombo{ui.Cmd | ui.Shift, "["}}
 	toggleMarkdownKeys    = shortcutAction{"toggleMarkdown", locales.MenuToggleMarkdown, keyCombo{ui.Cmd | ui.Shift, "V"}}
+	openInBrowserKeys     = shortcutAction{"openInBrowser", locales.OpenInBrowser, keyCombo{ui.Cmd | ui.Shift, "B"}}
 	collapseAllKeys       = shortcutAction{"collapseAll", locales.CollapseAll, keyCombo{0, ""}}
 	showChangesKeys       = shortcutAction{"showChanges", locales.MenuShowChanges, keyCombo{ui.Cmd | ui.Shift, "R"}}
 	markReviewedKeys      = shortcutAction{"markReviewed", locales.MenuMarkReviewed, keyCombo{ui.Cmd, "Enter"}}
@@ -93,7 +94,7 @@ var shortcutGroups = []struct {
 	{locales.MenuFile, []shortcutAction{openFolderKeys, goToFileKeys, newWindowKeys, saveKeys, copyLineRefKeys, closeTabKeys, reopenClosedTabKeys, closeWindowKeys}},
 	{locales.MenuFind, []shortcutAction{findInFileKeys, findReplaceKeys, findInFilesKeys}},
 	{locales.MenuGo, []shortcutAction{goToLineKeys, goToSymbolKeys, goToProjectSymbolKeys, goToDefinitionKeys, findReferencesKeys, goBackKeys, goForwardKeys}},
-	{locales.MenuView, []shortcutAction{settingsKeys, toggleSidebarKeys, revealInTreeKeys, splitRightKeys, splitDownKeys, focusPaneLeftKeys, focusPaneRightKeys, focusPaneUpKeys, focusPaneDownKeys, zoomPaneKeys, equalizePanesKeys, closePaneKeys, toggleMarkdownKeys, collapseAllKeys, foldAllKeys, unfoldAllKeys, zoomInKeys, zoomOutKeys, resetZoomKeys, showChangesKeys, markReviewedKeys, nextChangeKeys, previousChangeKeys}},
+	{locales.MenuView, []shortcutAction{settingsKeys, toggleSidebarKeys, revealInTreeKeys, splitRightKeys, splitDownKeys, focusPaneLeftKeys, focusPaneRightKeys, focusPaneUpKeys, focusPaneDownKeys, zoomPaneKeys, equalizePanesKeys, closePaneKeys, toggleMarkdownKeys, openInBrowserKeys, collapseAllKeys, foldAllKeys, unfoldAllKeys, zoomInKeys, zoomOutKeys, resetZoomKeys, showChangesKeys, markReviewedKeys, nextChangeKeys, previousChangeKeys}},
 	{locales.ShortcutTabs, append([]shortcutAction{nextTabKeys, previousTabKeys, cycleNextKeys, cyclePreviousKeys}, numberedTabKeys...)},
 }
 

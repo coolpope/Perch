@@ -493,6 +493,9 @@ func (a *App) tabMenu(m *ui.Menu, leaf *paneNode, d *document, index int) {
 		if m.Item(locales.FileMenuCopyPath()).Icon(icons.copyPath).Chosen() {
 			a.copyText(d.path)
 		}
+		if d.isHTML() && m.Item(locales.OpenInBrowser()).Icon(icons.browser).Chosen() {
+			a.openDocumentInBrowser(d)
+		}
 		return
 	}
 	if m.Item(locales.FileMenuCopyPath()).Icon(icons.copyPath).Chosen() {
@@ -503,6 +506,9 @@ func (a *App) tabMenu(m *ui.Menu, leaf *paneNode, d *document, index int) {
 	}
 	if m.Item(locales.MenuRevealInTree()).Icon(icons.locate).Chosen() {
 		a.revealInTree(d.path)
+	}
+	if d.isHTML() && m.Item(locales.OpenInBrowser()).Icon(icons.browser).Chosen() {
+		a.openDocumentInBrowser(d)
 	}
 }
 
@@ -568,6 +574,10 @@ func (a *App) otherPathBarView(c *ui.Context, d *document) {
 		})
 		if d.isMarkdown() || d.isSVG() {
 			a.otherPaneModeSwitch(c, d)
+		} else if d.isHTML() {
+			if a.pathBarButton(c, symBrowser, locales.OpenInBrowser(), false).Clicked() {
+				a.openDocumentInBrowser(d)
+			}
 		}
 	})
 }

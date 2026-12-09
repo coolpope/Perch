@@ -564,5 +564,8 @@
   "updateSourceLabel": "Update channel",
   "updateSourceDetail": "GitHub Releases with Ed25519 signature verification",
   "updateViewReleases": "View Releases",
-  "updateCheckNow": "Check Now"
+  "updateCheckNow": "Check Now",
+  "openInBrowser": "Open in Browser",
+  "openInBrowserShort": "Browser",
+  "browserOpenFailed": "Could not open {name} in browser"
 }

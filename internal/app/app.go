@@ -130,6 +130,9 @@ type App struct {
 	trashItem func(string) error
 	// copyText writes text to the system clipboard. Tests replace it.
 	copyText func(string)
+	// openInBrowser opens a local HTML file in the system's default web browser.
+	// Tests replace it.
+	openInBrowser func(string) error
 	// post runs a function on the main thread and redraws.
 	post func(func())
 	// after runs a function on the main thread once a delay has passed.
@@ -146,8 +149,9 @@ func New() *App {
 		active:       noDocument,
 		looks:        map[lookKey]*look{},
 		settings:     settings.Default(),
-		trashItem:    mygo.Shell.TrashItem,
-		copyText:     mygo.Clipboard.WriteText,
+		trashItem:     mygo.Shell.TrashItem,
+		copyText:      mygo.Clipboard.WriteText,
+		openInBrowser: openFileInBrowser,
 	}
 	a.post = func(action func()) { a.window.Update(action) }
 	a.after = func(time.Duration, func()) {}

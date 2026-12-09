@@ -114,6 +114,9 @@ func (a *App) attachEditorMenu(d *document) {
 		if !d.external && m.Item(locales.MenuRevealInTree()).Icon(icons.locate).Chosen() {
 			a.revealInTree(d.path)
 		}
+		if d.isHTML() && m.Item(locales.OpenInBrowser()).Icon(icons.browser).Chosen() {
+			a.openDocumentInBrowser(d)
+		}
 	}
 }
 

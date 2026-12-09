@@ -64,6 +64,7 @@ var (
 	symRestorePane  = chromeIcon{"arrow.down.right.and.arrow.up.left", iconZoomOut}
 	symEqualize     = chromeIcon{"square.grid.2x2", iconEqualize}
 	symDownload     = chromeIcon{"arrow.down.circle.fill", iconRefresh}
+	symBrowser      = chromeIcon{"globe", iconBrowser}
 )
 
 // vibrancyFor maps Perch's material preference to the native window vibrancy.

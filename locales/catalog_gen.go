@@ -4249,3 +4249,33 @@ func UpdateCheckNow() string { return In(i18n.Locale()).UpdateCheckNow() }
 func (msgs Messages) UpdateCheckNow() string {
 	return Catalog.Format(msgs.locale, "updateCheckNow", nil)
 }
+
+// OpenInBrowser says "Open in Browser"
+// in the language the app shows.
+func OpenInBrowser() string { return In(i18n.Locale()).OpenInBrowser() }
+
+// OpenInBrowser says "Open in Browser"
+// in the language of msgs.
+func (msgs Messages) OpenInBrowser() string {
+	return Catalog.Format(msgs.locale, "openInBrowser", nil)
+}
+
+// OpenInBrowserShort says "Browser"
+// in the language the app shows.
+func OpenInBrowserShort() string { return In(i18n.Locale()).OpenInBrowserShort() }
+
+// OpenInBrowserShort says "Browser"
+// in the language of msgs.
+func (msgs Messages) OpenInBrowserShort() string {
+	return Catalog.Format(msgs.locale, "openInBrowserShort", nil)
+}
+
+// BrowserOpenFailed says "Could not open {name} in browser"
+// in the language the app shows.
+func BrowserOpenFailed(name string) string { return In(i18n.Locale()).BrowserOpenFailed(name) }
+
+// BrowserOpenFailed says "Could not open {name} in browser"
+// in the language of msgs.
+func (msgs Messages) BrowserOpenFailed(name string) string {
+	return Catalog.Format(msgs.locale, "browserOpenFailed", map[string]any{"name": name})
+}
