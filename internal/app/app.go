@@ -142,13 +142,13 @@ type App struct {
 // New returns the app with no folder open.
 func New() *App {
 	a := &App{
-		entries:      map[string]workspace.Entry{},
-		children:     map[string][]string{},
-		treeRow:      noRow,
-		sidebarWidth: initialSidebarWidth,
-		active:       noDocument,
-		looks:        map[lookKey]*look{},
-		settings:     settings.Default(),
+		entries:       map[string]workspace.Entry{},
+		children:      map[string][]string{},
+		treeRow:       noRow,
+		sidebarWidth:  initialSidebarWidth,
+		active:        noDocument,
+		looks:         map[lookKey]*look{},
+		settings:      settings.Default(),
 		trashItem:     mygo.Shell.TrashItem,
 		copyText:      mygo.Clipboard.WriteText,
 		openInBrowser: openFileInBrowser,
